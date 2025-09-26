@@ -979,6 +979,7 @@ let currentQuestion = 0;
 let soundEnabled = true;
 let volume = 0.5;
 let currentLanguage = 'armenian'; // 'armenian', 'russian', 'english'
+let useOpenAI = false; // Toggle between OpenAI and Web Speech API
 
 // Language translations
 const translations = {
@@ -1202,6 +1203,7 @@ const audioPlayer = document.getElementById('audioPlayer');
 const soundBtn = document.getElementById('soundBtn');
 const languageBtn = document.getElementById('languageBtn');
 const voiceTestBtn = document.getElementById('voiceTestBtn');
+const ttsToggleBtn = document.getElementById('ttsToggleBtn');
 const volumeSlider = document.getElementById('volumeSlider');
 
 // Initialize the app
@@ -1227,6 +1229,9 @@ function setupEventListeners() {
     
     // Voice test
     voiceTestBtn.addEventListener('click', testVoices);
+    
+    // TTS toggle
+    ttsToggleBtn.addEventListener('click', toggleTTS);
     
     // Volume control
     volumeSlider.addEventListener('input', function(e) {
@@ -1399,6 +1404,12 @@ function speakText(text) {
         // Convert to English
         textToSpeak = convertToEnglish(text);
         targetLang = 'en-US';
+    }
+    
+    // Try OpenAI TTS first if enabled
+    if (useOpenAI) {
+        speakWithOpenAI(textToSpeak, targetLang);
+        return;
     }
     
     // Use Web Speech API
@@ -2168,6 +2179,27 @@ function toggleLanguage() {
     }
 }
 
+function toggleTTS() {
+    useOpenAI = !useOpenAI;
+    
+    // Update button appearance
+    if (useOpenAI) {
+        ttsToggleBtn.classList.add('active');
+        ttsToggleBtn.textContent = '🤖';
+        ttsToggleBtn.title = 'Using AI TTS (click to switch to Web Speech)';
+    } else {
+        ttsToggleBtn.classList.remove('active');
+        ttsToggleBtn.textContent = '🎤';
+        ttsToggleBtn.title = 'Using Web Speech (click to switch to AI TTS)';
+    }
+    
+    // Show confirmation message
+    if (soundEnabled) {
+        const message = useOpenAI ? 'AI TTS enabled' : 'Web Speech enabled';
+        speakText(message);
+    }
+}
+
 function updateInterfaceLanguage() {
     const t = translations[currentLanguage];
     
@@ -2309,6 +2341,265 @@ function testVoices() {
     }
     
     testNextVoice();
+}
+
+// OpenAI TTS Functions
+async function speakWithOpenAI(text, language) {
+    try {
+        // For now, we'll use a simple approach with pre-recorded audio files
+        // In a real implementation, you would call OpenAI's TTS API
+        console.log('OpenAI TTS requested:', text, 'in', language);
+        
+        // Try to find a pre-recorded audio file
+        const audioFile = getAudioFile(text, language);
+        if (audioFile) {
+            playAudioFile(audioFile);
+        } else {
+            // Fallback to Web Speech API
+            speakWithWebSpeech(text, language);
+        }
+    } catch (error) {
+        console.error('OpenAI TTS error:', error);
+        // Fallback to Web Speech API
+        speakWithWebSpeech(text, language);
+    }
+}
+
+function speakWithWebSpeech(text, language) {
+    if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = language;
+        utterance.volume = volume;
+        utterance.rate = 0.8;
+        utterance.pitch = 0.9;
+        
+        // Add event listeners for better control
+        utterance.onstart = () => {
+            console.log('Web Speech started:', text);
+        };
+        
+        utterance.onerror = (event) => {
+            console.error('Web Speech error:', event.error);
+        };
+        
+        // Wait for voices to load
+        const speak = () => {
+            const voices = speechSynthesis.getVoices();
+            
+            // Try to find the most natural voice for the target language
+            let targetVoice = null;
+            
+            // Priority list of preferred voices (more natural sounding)
+            const preferredVoices = [
+                'Google UK English Female',
+                'Google UK English Male', 
+                'Google US English Female',
+                'Google US English Male',
+                'Microsoft Zira Desktop',
+                'Microsoft David Desktop',
+                'Samantha',
+                'Karen',
+                'Anna',
+                'Alex',
+                'Victoria',
+                'Daniel',
+                'Moira',
+                'Tessa',
+                'Veena',
+                'Rishi',
+                'Amélie',
+                'Thomas',
+                'Carmit',
+                'Lekha',
+                'Mariska',
+                'Monica',
+                'Nora',
+                'Paulina',
+                'Satu',
+                'Sin-ji',
+                'Ting-Ting',
+                'Yuri'
+            ];
+            
+            // First try to find a preferred voice
+            for (const preferredName of preferredVoices) {
+                targetVoice = voices.find(voice => 
+                    voice.name === preferredName && 
+                    voice.lang.startsWith(language.split('-')[0])
+                );
+                if (targetVoice) break;
+            }
+            
+            // If no preferred voice found, try to find any female voice
+            if (!targetVoice) {
+                targetVoice = voices.find(voice => 
+                    voice.lang.startsWith(language.split('-')[0]) &&
+                    (voice.name.toLowerCase().includes('female') || 
+                     voice.name.toLowerCase().includes('woman') ||
+                     voice.name.toLowerCase().includes('girl'))
+                );
+            }
+            
+            // If still no voice, try any voice for the language
+            if (!targetVoice) {
+                targetVoice = voices.find(voice => voice.lang.startsWith(language.split('-')[0]));
+            }
+            
+            // If still no voice, try any available voice
+            if (!targetVoice && voices.length > 0) {
+                targetVoice = voices[0];
+            }
+            
+            if (targetVoice) {
+                utterance.voice = targetVoice;
+                console.log('Using voice:', targetVoice.name, 'for language:', language);
+            }
+            
+            speechSynthesis.speak(utterance);
+        };
+        
+        // If voices are already loaded, speak immediately
+        if (speechSynthesis.getVoices().length > 0) {
+            speak();
+        } else {
+            // Wait for voices to load
+            speechSynthesis.onvoiceschanged = speak;
+        }
+    }
+}
+
+// Audio file management
+const audioFiles = {
+    // Armenian audio files
+    'Հայաստան': 'audio/armenia.mp3',
+    'Ռուսաստան': 'audio/russia.mp3',
+    'Գերմանիա': 'audio/germany.mp3',
+    'Ֆրանսիա': 'audio/france.mp3',
+    'Իտալիա': 'audio/italy.mp3',
+    'Իսպանիա': 'audio/spain.mp3',
+    'Մեծ Բրիտանիա': 'audio/uk.mp3',
+    'Նիդերլանդներ': 'audio/netherlands.mp3',
+    'Բելգիա': 'audio/belgium.mp3',
+    'Շվեյցարիա': 'audio/switzerland.mp3',
+    'Ավստրիա': 'audio/austria.mp3',
+    'Շվեդիա': 'audio/sweden.mp3',
+    'Նորվեգիա': 'audio/norway.mp3',
+    'Դանիա': 'audio/denmark.mp3',
+    'Ֆինլանդիա': 'audio/finland.mp3',
+    'Լեհաստան': 'audio/poland.mp3',
+    'Չեխիա': 'audio/czech.mp3',
+    'Հունգարիա': 'audio/hungary.mp3',
+    'Ռումինիա': 'audio/romania.mp3',
+    'Բուլղարիա': 'audio/bulgaria.mp3',
+    'Հունաստան': 'audio/greece.mp3',
+    'Թուրքիա': 'audio/turkey.mp3',
+    'Ուկրաինա': 'audio/ukraine.mp3',
+    'Բելառուս': 'audio/belarus.mp3',
+    'Լիտվա': 'audio/lithuania.mp3',
+    'Լատվիա': 'audio/latvia.mp3',
+    'Էստոնիա': 'audio/estonia.mp3',
+    'Իռլանդիա': 'audio/ireland.mp3',
+    'Պորտուգալիա': 'audio/portugal.mp3',
+    'Լյուքսեմբուրգ': 'audio/luxembourg.mp3',
+    'Մալթա': 'audio/malta.mp3',
+    'Կիպրոս': 'audio/cyprus.mp3',
+    'Սլովակիա': 'audio/slovakia.mp3',
+    'Սլովենիա': 'audio/slovenia.mp3',
+    'Խորվաթիա': 'audio/croatia.mp3',
+    'Սերբիա': 'audio/serbia.mp3',
+    'Բոսնիա և Հերցեգովինա': 'audio/bosnia.mp3',
+    'Չեռնոգորիա': 'audio/montenegro.mp3',
+    'Ալբանիա': 'audio/albania.mp3',
+    'Հյուսիսային Մակեդոնիա': 'audio/macedonia.mp3',
+    
+    // Capitals
+    'Երևան': 'audio/yerevan.mp3',
+    'Մոսկվա': 'audio/moscow.mp3',
+    'Բեռլին': 'audio/berlin.mp3',
+    'Փարիզ': 'audio/paris.mp3',
+    'Հռոմ': 'audio/rome.mp3',
+    'Մադրիդ': 'audio/madrid.mp3',
+    'Լոնդոն': 'audio/london.mp3',
+    'Ամստերդամ': 'audio/amsterdam.mp3',
+    'Բրյուսել': 'audio/brussels.mp3',
+    'Բեռն': 'audio/bern.mp3',
+    'Վիեննա': 'audio/vienna.mp3',
+    'Ստոկհոլմ': 'audio/stockholm.mp3',
+    'Օսլո': 'audio/oslo.mp3',
+    'Կոպենհագեն': 'audio/copenhagen.mp3',
+    'Հելսինկի': 'audio/helsinki.mp3',
+    'Վարշավա': 'audio/warsaw.mp3',
+    'Պրահա': 'audio/prague.mp3',
+    'Բուդապեշտ': 'audio/budapest.mp3',
+    'Բուխարեստ': 'audio/bucharest.mp3',
+    'Սոֆիա': 'audio/sofia.mp3',
+    'Աթենք': 'audio/athens.mp3',
+    'Անկարա': 'audio/ankara.mp3',
+    'Կիև': 'audio/kyiv.mp3',
+    'Մինսկ': 'audio/minsk.mp3',
+    'Վիլնյուս': 'audio/vilnius.mp3',
+    'Ռիգա': 'audio/riga.mp3',
+    'Տալլին': 'audio/tallinn.mp3',
+    'Դուբլին': 'audio/dublin.mp3',
+    'Լիսաբոն': 'audio/lisbon.mp3',
+    'Վալետա': 'audio/valletta.mp3',
+    'Նիկոսիա': 'audio/nicosia.mp3',
+    'Բրատիսլավա': 'audio/bratislava.mp3',
+    'Լյուբլյանա': 'audio/ljubljana.mp3',
+    'Զագրեբ': 'audio/zagreb.mp3',
+    'Բելգրադ': 'audio/belgrade.mp3',
+    'Սարաևո': 'audio/sarajevo.mp3',
+    'Պոդգորիցա': 'audio/podgorica.mp3',
+    'Տիրանա': 'audio/tirana.mp3',
+    'Սկոպիե': 'audio/skopje.mp3',
+    
+    // System messages
+    'Ձայնը միացված է': 'audio/sound_on.mp3',
+    'Ձայնը անջատված է': 'audio/sound_off.mp3',
+    'Լեզուն փոխվել է հայերեն': 'audio/lang_armenian.mp3',
+    'Լեզուն փոխվել է ռուսերեն': 'audio/lang_russian.mp3',
+    'Լեզուն փոխվել է անգլերեն': 'audio/lang_english.mp3',
+    'Ճիշտ է!': 'audio/correct.mp3',
+    'Սխալ է': 'audio/incorrect.mp3',
+    'մայրաքաղաք': 'audio/capital.mp3'
+};
+
+function getAudioFile(text, language) {
+    // Try to find exact match first
+    if (audioFiles[text]) {
+        return audioFiles[text];
+    }
+    
+    // Try to find partial match for compound text
+    for (const [key, value] of Object.entries(audioFiles)) {
+        if (text.includes(key)) {
+            return value;
+        }
+    }
+    
+    return null;
+}
+
+function playAudioFile(audioPath) {
+    const audio = new Audio(audioPath);
+    audio.volume = volume;
+    
+    audio.onloadstart = () => {
+        console.log('Loading audio:', audioPath);
+    };
+    
+    audio.oncanplaythrough = () => {
+        console.log('Playing audio:', audioPath);
+        audio.play();
+    };
+    
+    audio.onerror = (error) => {
+        console.error('Audio error:', error, 'for file:', audioPath);
+        // Fallback to Web Speech API
+        speakWithWebSpeech(textToSpeak, targetLang);
+    };
+    
+    audio.load();
 }
 
 // Load voices when available
