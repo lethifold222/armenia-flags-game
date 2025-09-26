@@ -980,6 +980,223 @@ let soundEnabled = true;
 let volume = 0.5;
 let currentLanguage = 'armenian'; // 'armenian', 'russian', 'english'
 
+// Language translations
+const translations = {
+    armenian: {
+        title: '🌍 Երկրների Դրոշներ 🌍',
+        learn: 'Ուսուցում',
+        test: 'Տեստ',
+        settings: 'Կարգավորումներ',
+        back: '← Վերադառնալ',
+        capital: 'Մայրաքաղաք',
+        listen: '🔊 Լսել',
+        next: 'Հաջորդ հարց',
+        newTest: 'Նոր տեստ',
+        soundOn: 'Ձայնը միացված է',
+        soundOff: 'Ձայնը անջատված է',
+        languageChanged: 'Լեզուն փոխվել է հայերեն',
+        correct: 'Ճիշտ է!',
+        incorrect: 'Սխալ է',
+        selectContinent: 'Ընտրեք մայրաքաղաքը',
+        whichCountry: 'Ո՞ր երկրի դրոշն է սա:',
+        volume: 'Ձայնի մակարդակ',
+        difficulty: 'Բարդություն',
+        easy: 'Հեշտ',
+        medium: 'Միջին',
+        hard: 'Բարդ',
+        europe: 'Եվրոպա',
+        asia: 'Ասիա',
+        africa: 'Աֆրիկա',
+        americas: 'Ամերիկա',
+        oceania: 'Օվկիանիա',
+        // Country names
+        countries: {
+            'Հայաստան': 'Հայաստան',
+            'Ռուսաստան': 'Ռուսաստան',
+            'Գերմանիա': 'Գերմանիա',
+            'Ֆրանսիա': 'Ֆրանսիա',
+            'Իտալիա': 'Իտալիա',
+            'Իսպանիա': 'Իսպանիա',
+            'Մեծ Բրիտանիա': 'Մեծ Բրիտանիա',
+            'Նիդերլանդներ': 'Նիդերլանդներ',
+            'Բելգիա': 'Բելգիա',
+            'Շվեյցարիա': 'Շվեյցարիա',
+            'Ավստրիա': 'Ավստրիա',
+            'Շվեդիա': 'Շվեդիա',
+            'Նորվեգիա': 'Նորվեգիա',
+            'Դանիա': 'Դանիա',
+            'Ֆինլանդիա': 'Ֆինլանդիա',
+            'Լեհաստան': 'Լեհաստան',
+            'Չեխիա': 'Չեխիա',
+            'Հունգարիա': 'Հունգարիա',
+            'Ռումինիա': 'Ռումինիա',
+            'Բուլղարիա': 'Բուլղարիա',
+            'Հունաստան': 'Հունաստան',
+            'Թուրքիա': 'Թուրքիա',
+            'Ուկրաինա': 'Ուկրաինա',
+            'Բելառուս': 'Բելառուս',
+            'Լիտվա': 'Լիտվա',
+            'Լատվիա': 'Լատվիա',
+            'Էստոնիա': 'Էստոնիա',
+            'Իռլանդիա': 'Իռլանդիա',
+            'Պորտուգալիա': 'Պորտուգալիա',
+            'Լյուքսեմբուրգ': 'Լյուքսեմբուրգ',
+            'Մալթա': 'Մալթա',
+            'Կիպրոս': 'Կիպրոս',
+            'Սլովակիա': 'Սլովակիա',
+            'Սլովենիա': 'Սլովենիա',
+            'Խորվաթիա': 'Խորվաթիա',
+            'Սերբիա': 'Սերբիա',
+            'Բոսնիա և Հերցեգովինա': 'Բոսնիա և Հերցեգովինա',
+            'Չեռնոգորիա': 'Չեռնոգորիա',
+            'Ալբանիա': 'Ալբանիա',
+            'Հյուսիսային Մակեդոնիա': 'Հյուսիսային Մակեդոնիա'
+        }
+    },
+    russian: {
+        title: '🌍 Флаги Стран 🌍',
+        learn: 'Обучение',
+        test: 'Тест',
+        settings: 'Настройки',
+        back: '← Назад',
+        capital: 'Столица',
+        listen: '🔊 Слушать',
+        next: 'Следующий вопрос',
+        newTest: 'Новый тест',
+        soundOn: 'Звук включен',
+        soundOff: 'Звук выключен',
+        languageChanged: 'Язык изменен на русский',
+        correct: 'Правильно!',
+        incorrect: 'Неправильно',
+        selectContinent: 'Выберите континент',
+        whichCountry: 'Флаг какой страны это?',
+        volume: 'Громкость',
+        difficulty: 'Сложность',
+        easy: 'Легко',
+        medium: 'Средне',
+        hard: 'Сложно',
+        europe: 'Европа',
+        asia: 'Азия',
+        africa: 'Африка',
+        americas: 'Америка',
+        oceania: 'Океания',
+        // Country names
+        countries: {
+            'Հայաստան': 'Армения',
+            'Ռուսաստան': 'Россия',
+            'Գերմանիա': 'Германия',
+            'Ֆրանսիա': 'Франция',
+            'Իտալիա': 'Италия',
+            'Իսպանիա': 'Испания',
+            'Մեծ Բրիտանիա': 'Великобритания',
+            'Նիդերլանդներ': 'Нидерланды',
+            'Բելգիա': 'Бельгия',
+            'Շվեյցարիա': 'Швейцария',
+            'Ավստրիա': 'Австрия',
+            'Շվեդիա': 'Швеция',
+            'Նորվեգիա': 'Норвегия',
+            'Դանիա': 'Дания',
+            'Ֆինլանդիա': 'Финляндия',
+            'Լեհաստան': 'Польша',
+            'Չեխիա': 'Чехия',
+            'Հունգարիա': 'Венгрия',
+            'Ռումինիա': 'Румыния',
+            'Բուլղարիա': 'Болгария',
+            'Հունաստան': 'Греция',
+            'Թուրքիա': 'Турция',
+            'Ուկրաինա': 'Украина',
+            'Բելառուս': 'Беларусь',
+            'Լիտվա': 'Литва',
+            'Լատվիա': 'Латвия',
+            'Էստոնիա': 'Эстония',
+            'Իռլանդիա': 'Ирландия',
+            'Պորտուգալիա': 'Португалия',
+            'Լյուքսեմբուրգ': 'Люксембург',
+            'Մալթա': 'Мальта',
+            'Կիպրոս': 'Кипр',
+            'Սլովակիա': 'Словакия',
+            'Սլովենիա': 'Словения',
+            'Խորվաթիա': 'Хорватия',
+            'Սերբիա': 'Сербия',
+            'Բոսնիա և Հերցեգովինա': 'Босния и Герцеговина',
+            'Չեռնոգորիա': 'Черногория',
+            'Ալբանիա': 'Албания',
+            'Հյուսիսային Մակեդոնիա': 'Северная Македония'
+        }
+    },
+    english: {
+        title: '🌍 Country Flags 🌍',
+        learn: 'Learn',
+        test: 'Test',
+        settings: 'Settings',
+        back: '← Back',
+        capital: 'Capital',
+        listen: '🔊 Listen',
+        next: 'Next Question',
+        newTest: 'New Test',
+        soundOn: 'Sound is on',
+        soundOff: 'Sound is off',
+        languageChanged: 'Language changed to English',
+        correct: 'Correct!',
+        incorrect: 'Incorrect',
+        selectContinent: 'Select Continent',
+        whichCountry: 'Which country flag is this?',
+        volume: 'Volume',
+        difficulty: 'Difficulty',
+        easy: 'Easy',
+        medium: 'Medium',
+        hard: 'Hard',
+        europe: 'Europe',
+        asia: 'Asia',
+        africa: 'Africa',
+        americas: 'Americas',
+        oceania: 'Oceania',
+        // Country names
+        countries: {
+            'Հայաստան': 'Armenia',
+            'Ռուսաստան': 'Russia',
+            'Գերմանիա': 'Germany',
+            'Ֆրանսիա': 'France',
+            'Իտալիա': 'Italy',
+            'Իսպանիա': 'Spain',
+            'Մեծ Բրիտանիա': 'United Kingdom',
+            'Նիդերլանդներ': 'Netherlands',
+            'Բելգիա': 'Belgium',
+            'Շվեյցարիա': 'Switzerland',
+            'Ավստրիա': 'Austria',
+            'Շվեդիա': 'Sweden',
+            'Նորվեգիա': 'Norway',
+            'Դանիա': 'Denmark',
+            'Ֆինլանդիա': 'Finland',
+            'Լեհաստան': 'Poland',
+            'Չեխիա': 'Czech Republic',
+            'Հունգարիա': 'Hungary',
+            'Ռումինիա': 'Romania',
+            'Բուլղարիա': 'Bulgaria',
+            'Հունաստան': 'Greece',
+            'Թուրքիա': 'Turkey',
+            'Ուկրաինա': 'Ukraine',
+            'Բելառուս': 'Belarus',
+            'Լիտվա': 'Lithuania',
+            'Լատվիա': 'Latvia',
+            'Էստոնիա': 'Estonia',
+            'Իռլանդիա': 'Ireland',
+            'Պորտուգալիա': 'Portugal',
+            'Լյուքսեմբուրգ': 'Luxembourg',
+            'Մալթա': 'Malta',
+            'Կիպրոս': 'Cyprus',
+            'Սլովակիա': 'Slovakia',
+            'Սլովենիա': 'Slovenia',
+            'Խորվաթիա': 'Croatia',
+            'Սերբիա': 'Serbia',
+            'Բոսնիա և Հերցեգովինա': 'Bosnia and Herzegovina',
+            'Չեռնոգորիա': 'Montenegro',
+            'Ալբանիա': 'Albania',
+            'Հյուսիսային Մակեդոնիա': 'North Macedonia'
+        }
+    }
+};
+
 // DOM Elements
 const audioPlayer = document.getElementById('audioPlayer');
 const soundBtn = document.getElementById('soundBtn');
@@ -1060,9 +1277,12 @@ function createCountryCard(country) {
     card.className = 'country-card';
     card.onclick = () => showCountryModal(country);
     
+    const t = translations[currentLanguage];
+    const translatedName = t.countries[country.name] || country.name;
+    
     card.innerHTML = `
-        <img src="${country.flag}" alt="${country.name}" class="country-flag">
-        <div class="country-name">${country.name}</div>
+        <img src="${country.flag}" alt="${translatedName}" class="country-flag">
+        <div class="country-name">${translatedName}</div>
     `;
     
     return card;
@@ -1075,9 +1295,12 @@ function showCountryModal(country) {
     const countryCapital = document.getElementById('countryCapital');
     const countrySymbol = document.getElementById('countrySymbol');
     
-    countryName.textContent = country.name;
+    const t = translations[currentLanguage];
+    const translatedName = t.countries[country.name] || country.name;
+    
+    countryName.textContent = translatedName;
     countryFlag.src = country.flag;
-    countryFlag.alt = country.name;
+    countryFlag.alt = translatedName;
     countryCapital.textContent = country.capital;
     countrySymbol.textContent = country.symbol;
     
@@ -1160,14 +1383,8 @@ function speakText(text) {
     let targetLang = 'en-US';
     
     if (currentLanguage === 'armenian') {
-        // For Armenian text, convert to English for better pronunciation
-        if (text.includes('Հայ') || text.includes('Ռուս') || text.includes('Գերման') || 
-            text.includes('Ֆրանս') || text.includes('Իտալ') || text.includes('Իսպան') ||
-            text.includes('մայրաքաղաք') || text.includes('Երևան') || text.includes('Մոսկվա')) {
-            textToSpeak = createSimplifiedText(text);
-        } else {
-            textToSpeak = text;
-        }
+        // For Armenian text, always convert to English for better pronunciation
+        textToSpeak = createSimplifiedText(text);
         targetLang = 'en-US';
     } else if (currentLanguage === 'russian') {
         // Convert to Russian
@@ -1225,6 +1442,15 @@ function speakText(text) {
 function createSimplifiedText(armenianText) {
     // Create a simplified English version for better pronunciation
     const countryMappings = {
+        // System messages
+        'Ձայնը միացված է': 'Sound is on',
+        'Ձայնը անջատված է': 'Sound is off',
+        'Լեզուն փոխվել է հայերեն': 'Language changed to Armenian',
+        'Ճիշտ է!': 'Correct!',
+        'Սխալ է': 'Incorrect',
+        'մայրաքաղաք': 'capital',
+        
+        // Countries
         'Հայաստան': 'Armenia',
         'Ռուսաստան': 'Russia', 
         'Գերմանիա': 'Germany',
@@ -1535,6 +1761,7 @@ function showTestQuestion() {
     const test = currentTest;
     const question = test.countries[test.currentQuestion];
     const allCountries = Object.values(countriesData).flat();
+    const t = translations[currentLanguage];
     
     // Update progress
     const progress = ((test.currentQuestion + 1) / test.countries.length) * 100;
@@ -1542,9 +1769,9 @@ function showTestQuestion() {
     document.getElementById('progressText').textContent = `${test.currentQuestion + 1}/${test.countries.length}`;
     
     // Set question
-    document.getElementById('testQuestion').textContent = 'Ո՞ր երկրի դրոշն է սա:';
+    document.getElementById('testQuestion').textContent = t.whichCountry;
     document.getElementById('testFlag').src = question.flag;
-    document.getElementById('testFlag').alt = question.name;
+    document.getElementById('testFlag').alt = t.countries[question.name] || question.name;
     
     // Generate options (correct answer + 3 random wrong answers)
     const wrongAnswers = allCountries
@@ -1560,7 +1787,8 @@ function showTestQuestion() {
     options.forEach((option, index) => {
         const optionBtn = document.createElement('button');
         optionBtn.className = 'test-option';
-        optionBtn.innerHTML = `${option.symbol} ${option.name}`;
+        const translatedName = t.countries[option.name] || option.name;
+        optionBtn.innerHTML = `${option.symbol} ${translatedName}`;
         optionBtn.onclick = () => selectAnswer(option, optionBtn);
         optionsContainer.appendChild(optionBtn);
     });
@@ -1582,11 +1810,15 @@ function selectAnswer(selectedCountry, buttonElement) {
     });
     
     // Highlight correct/incorrect answers
+    const t = translations[currentLanguage];
     options.forEach(option => {
         const countryName = option.textContent.replace(/^[^\s]+\s/, ''); // Remove emoji and space
-        if (countryName === correctCountry.name) {
+        const translatedCorrectName = t.countries[correctCountry.name] || correctCountry.name;
+        const translatedSelectedName = t.countries[selectedCountry.name] || selectedCountry.name;
+        
+        if (countryName === translatedCorrectName) {
             option.classList.add('correct');
-        } else if (countryName === selectedCountry.name && !isCorrect) {
+        } else if (countryName === translatedSelectedName && !isCorrect) {
             option.classList.add('incorrect');
         }
     });
@@ -1600,14 +1832,16 @@ function selectAnswer(selectedCountry, buttonElement) {
     const feedback = document.getElementById('testFeedback');
     const feedbackText = document.getElementById('feedbackText');
     
+    const translatedCorrectName = t.countries[correctCountry.name] || correctCountry.name;
+    
     if (isCorrect) {
         feedback.classList.add('correct');
         feedback.classList.remove('incorrect');
-        feedbackText.textContent = `Ճիշտ է! 🎉 ${correctCountry.name} - ${correctCountry.capital}`;
+        feedbackText.textContent = `${t.correct} 🎉 ${translatedCorrectName} - ${correctCountry.capital}`;
     } else {
         feedback.classList.add('incorrect');
         feedback.classList.remove('correct');
-        feedbackText.textContent = `Սխալ է 😔 Ճիշտ պատասխանը՝ ${correctCountry.name} - ${correctCountry.capital}`;
+        feedbackText.textContent = `${t.incorrect} 😔 ${translatedCorrectName} - ${correctCountry.capital}`;
     }
     
     feedback.classList.remove('hidden');
@@ -1688,12 +1922,9 @@ function toggleSound() {
     soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
     
     if (soundEnabled) {
-        const messages = {
-            'armenian': 'Ձայնը միացված է',
-            'russian': 'Звук включен',
-            'english': 'Sound is on'
-        };
-        speakText(messages[currentLanguage]);
+        speakText(translations[currentLanguage].soundOn);
+    } else {
+        speakText(translations[currentLanguage].soundOff);
     }
 }
 
@@ -1711,16 +1942,117 @@ function toggleLanguage() {
     };
     languageBtn.textContent = icons[currentLanguage];
     
+    // Update interface text
+    updateInterfaceLanguage();
+    
     // Show confirmation message
-    const messages = {
-        'armenian': 'Լեզուն փոխվել է հայերեն',
-        'russian': 'Язык изменен на русский',
-        'english': 'Language changed to English'
+    if (soundEnabled) {
+        speakText(translations[currentLanguage].languageChanged);
+    }
+}
+
+function updateInterfaceLanguage() {
+    const t = translations[currentLanguage];
+    
+    // Update title
+    document.querySelector('.title').textContent = t.title;
+    
+    // Update menu buttons
+    document.querySelector('.learn-btn .btn-text').textContent = t.learn;
+    document.querySelector('.test-btn .btn-text').textContent = t.test;
+    document.querySelector('.settings-btn .btn-text').textContent = t.settings;
+    
+    // Update continent titles
+    const continentNames = {
+        'europe': t.europe,
+        'asia': t.asia,
+        'africa': t.africa,
+        'americas': t.americas,
+        'oceania': t.oceania
     };
     
-    if (soundEnabled) {
-        speakText(messages[currentLanguage]);
+    // Update back buttons
+    document.querySelectorAll('.back-btn').forEach(btn => {
+        btn.textContent = t.back;
+    });
+    
+    // Update modal content
+    const capitalElement = document.querySelector('.capital');
+    if (capitalElement) {
+        capitalElement.textContent = `${t.capital}: `;
     }
+    
+    const audioBtn = document.querySelector('.audio-btn');
+    if (audioBtn) {
+        audioBtn.textContent = t.listen;
+    }
+    
+    // Update test elements
+    const testQuestion = document.getElementById('testQuestion');
+    if (testQuestion) {
+        testQuestion.textContent = t.whichCountry;
+    }
+    
+    const nextBtn = document.querySelector('.next-btn');
+    if (nextBtn) {
+        nextBtn.textContent = t.next;
+    }
+    
+    // Update settings
+    const volumeLabel = document.querySelector('label[for="volumeSlider"]');
+    if (volumeLabel) {
+        volumeLabel.textContent = t.volume;
+    }
+    
+    const difficultyLabel = document.querySelector('label[for="difficultySelect"]');
+    if (difficultyLabel) {
+        difficultyLabel.textContent = t.difficulty;
+    }
+    
+    const difficultyOptions = document.querySelectorAll('#difficultySelect option');
+    if (difficultyOptions.length >= 3) {
+        difficultyOptions[0].textContent = t.easy;
+        difficultyOptions[1].textContent = t.medium;
+        difficultyOptions[2].textContent = t.hard;
+    }
+    
+    // Update continent section title
+    const continentTitle = document.getElementById('continentTitle');
+    if (continentTitle && currentContinent) {
+        continentTitle.textContent = continentNames[currentContinent] || t.selectContinent;
+    }
+    
+    // Update country names in the current view
+    updateCountryNames();
+}
+
+function updateCountryNames() {
+    const t = translations[currentLanguage];
+    
+    // Update country names in countries grid
+    document.querySelectorAll('.country-name').forEach(element => {
+        const armenianName = element.textContent;
+        const translatedName = t.countries[armenianName] || armenianName;
+        element.textContent = translatedName;
+    });
+    
+    // Update country names in modal
+    const countryNameElement = document.getElementById('countryName');
+    if (countryNameElement) {
+        const armenianName = countryNameElement.textContent;
+        const translatedName = t.countries[armenianName] || armenianName;
+        countryNameElement.textContent = translatedName;
+    }
+    
+    // Update country names in test options
+    document.querySelectorAll('.test-option').forEach(element => {
+        const text = element.textContent;
+        // Extract country name (remove emoji and space)
+        const countryName = text.replace(/^[^\s]+\s/, '');
+        const translatedName = t.countries[countryName] || countryName;
+        const emoji = text.match(/^[^\s]+/)?.[0] || '';
+        element.textContent = `${emoji} ${translatedName}`;
+    });
 }
 
 // Load voices when available
