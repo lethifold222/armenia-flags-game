@@ -1383,9 +1383,9 @@ function speakText(text) {
     let targetLang = 'en-US';
     
     if (currentLanguage === 'armenian') {
-        // For Armenian text, always convert to English for better pronunciation
-        textToSpeak = createSimplifiedText(text);
-        targetLang = 'en-US';
+        // For Armenian text, try to use Armenian voice first, fallback to English
+        textToSpeak = text; // Keep original Armenian text
+        targetLang = 'hy-AM'; // Try Armenian first
     } else if (currentLanguage === 'russian') {
         // Convert to Russian
         textToSpeak = convertToRussian(text);
@@ -1408,22 +1408,77 @@ function speakText(text) {
         const speak = () => {
             const voices = speechSynthesis.getVoices();
             
-            // Try to find a good voice for the target language
-            let targetVoice = voices.find(voice => 
-                voice.lang.startsWith(targetLang.split('-')[0]) &&
-                (voice.name.toLowerCase().includes('female') || 
-                 voice.name.toLowerCase().includes('woman') ||
-                 voice.name.toLowerCase().includes('samantha') ||
-                 voice.name.toLowerCase().includes('karen') ||
-                 voice.name.toLowerCase().includes('anna'))
-            );
-            
-            if (!targetVoice) {
-                targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
-            }
-            
-            if (targetVoice) {
-                utterance.voice = targetVoice;
+            // Special handling for Armenian
+            if (currentLanguage === 'armenian') {
+                // First try to find Armenian voice
+                let armenianVoice = voices.find(voice => 
+                    voice.lang.startsWith('hy') || 
+                    voice.lang.includes('armenian') ||
+                    voice.name.toLowerCase().includes('armenian')
+                );
+                
+                if (armenianVoice) {
+                    utterance.voice = armenianVoice;
+                    utterance.lang = 'hy-AM';
+                } else {
+                    // Try Russian voice as fallback (better for Armenian pronunciation)
+                    let russianVoice = voices.find(voice => 
+                        voice.lang.startsWith('ru') &&
+                        (voice.name.toLowerCase().includes('female') || 
+                         voice.name.toLowerCase().includes('woman'))
+                    );
+                    
+                    if (!russianVoice) {
+                        russianVoice = voices.find(voice => voice.lang.startsWith('ru'));
+                    }
+                    
+                    if (russianVoice) {
+                        utterance.voice = russianVoice;
+                        utterance.lang = 'ru-RU';
+                        // Keep original Armenian text - Russian voice might handle it better
+                    } else {
+                        // Final fallback to English with converted text
+                        textToSpeak = createSimplifiedText(text);
+                        utterance.text = textToSpeak;
+                        utterance.lang = 'en-US';
+                        
+                        // Try to find English voice
+                        let englishVoice = voices.find(voice => 
+                            voice.lang.startsWith('en') &&
+                            (voice.name.toLowerCase().includes('female') || 
+                             voice.name.toLowerCase().includes('woman') ||
+                             voice.name.toLowerCase().includes('samantha') ||
+                             voice.name.toLowerCase().includes('karen') ||
+                             voice.name.toLowerCase().includes('anna'))
+                        );
+                        
+                        if (!englishVoice) {
+                            englishVoice = voices.find(voice => voice.lang.startsWith('en'));
+                        }
+                        
+                        if (englishVoice) {
+                            utterance.voice = englishVoice;
+                        }
+                    }
+                }
+            } else {
+                // For other languages, use normal logic
+                let targetVoice = voices.find(voice => 
+                    voice.lang.startsWith(targetLang.split('-')[0]) &&
+                    (voice.name.toLowerCase().includes('female') || 
+                     voice.name.toLowerCase().includes('woman') ||
+                     voice.name.toLowerCase().includes('samantha') ||
+                     voice.name.toLowerCase().includes('karen') ||
+                     voice.name.toLowerCase().includes('anna'))
+                );
+                
+                if (!targetVoice) {
+                    targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
+                }
+                
+                if (targetVoice) {
+                    utterance.voice = targetVoice;
+                }
             }
             
             speechSynthesis.speak(utterance);
@@ -2058,6 +2113,16 @@ function updateCountryNames() {
 // Load voices when available
 if ('speechSynthesis' in window) {
     speechSynthesis.onvoiceschanged = function() {
-        // Voices are loaded
+        // Voices are loaded - debug info
+        const voices = speechSynthesis.getVoices();
+        console.log('Available voices:', voices.map(v => `${v.name} (${v.lang})`));
+        
+        // Check for Armenian voices
+        const armenianVoices = voices.filter(v => 
+            v.lang.startsWith('hy') || 
+            v.lang.includes('armenian') ||
+            v.name.toLowerCase().includes('armenian')
+        );
+        console.log('Armenian voices found:', armenianVoices.map(v => `${v.name} (${v.lang})`));
     };
 }
