@@ -19,17 +19,17 @@ class ArmTTS {
         
         // Armenian phonetic mappings for better pronunciation
         this.phoneticMappings = {
-            // Armenian letters to English phonetic equivalents
-            'ա': 'a', 'բ': 'b', 'գ': 'g', 'դ': 'd', 'ե': 'e', 'զ': 'z', 'է': 'e', 'ը': 'e', 'թ': 't', 'ժ': 'zh',
-            'ի': 'i', 'լ': 'l', 'խ': 'h', 'ծ': 'ts', 'կ': 'k', 'հ': 'h', 'ձ': 'dz', 'ղ': 'gh', 'ճ': 'ch', 'մ': 'm',
-            'յ': 'y', 'ն': 'n', 'շ': 'sh', 'ո': 'o', 'չ': 'ch', 'պ': 'p', 'ջ': 'j', 'ռ': 'r', 'ս': 's', 'վ': 'v',
-            'տ': 't', 'ր': 'r', 'ց': 'ts', 'ու': 'u', 'փ': 'p', 'ք': 'k', 'և': 'ev', 'օ': 'o', 'ֆ': 'f',
+            // Armenian letters to more accurate phonetic equivalents
+            'ա': 'ah', 'բ': 'b', 'գ': 'g', 'դ': 'd', 'ե': 'eh', 'զ': 'z', 'է': 'eh', 'ը': 'uh', 'թ': 't', 'ժ': 'zh',
+            'ի': 'ee', 'լ': 'l', 'խ': 'kh', 'ծ': 'ts', 'կ': 'k', 'հ': 'h', 'ձ': 'dz', 'ղ': 'gh', 'ճ': 'ch', 'մ': 'm',
+            'յ': 'y', 'ն': 'n', 'շ': 'sh', 'ո': 'oh', 'չ': 'ch', 'պ': 'p', 'ջ': 'j', 'ռ': 'rr', 'ս': 's', 'վ': 'v',
+            'տ': 't', 'ր': 'r', 'ց': 'ts', 'ու': 'oo', 'փ': 'p', 'ք': 'k', 'և': 'yev', 'օ': 'oh', 'ֆ': 'f',
             
             // Capital letters
-            'Ա': 'A', 'Բ': 'B', 'Գ': 'G', 'Դ': 'D', 'Ե': 'E', 'Զ': 'Z', 'Է': 'E', 'Ը': 'E', 'Թ': 'T', 'Ժ': 'Zh',
-            'Ի': 'I', 'Լ': 'L', 'Խ': 'H', 'Ծ': 'Ts', 'Կ': 'K', 'Հ': 'H', 'Ձ': 'Dz', 'Ղ': 'Gh', 'Ճ': 'Ch', 'Մ': 'M',
-            'Յ': 'Y', 'Ն': 'N', 'Շ': 'Sh', 'Ո': 'O', 'Չ': 'Ch', 'Պ': 'P', 'Ջ': 'J', 'Ռ': 'R', 'Ս': 'S', 'Վ': 'V',
-            'Տ': 'T', 'Ր': 'R', 'Ց': 'Ts', 'ՈՒ': 'U', 'Փ': 'P', 'Ք': 'K', 'Օ': 'O', 'Ֆ': 'F',
+            'Ա': 'Ah', 'Բ': 'B', 'Գ': 'G', 'Դ': 'D', 'Ե': 'Eh', 'Զ': 'Z', 'Է': 'Eh', 'Ը': 'Uh', 'Թ': 'T', 'Ժ': 'Zh',
+            'Ի': 'Ee', 'Լ': 'L', 'Խ': 'Kh', 'Ծ': 'Ts', 'Կ': 'K', 'Հ': 'H', 'Ձ': 'Dz', 'Ղ': 'Gh', 'Ճ': 'Ch', 'Մ': 'M',
+            'Յ': 'Y', 'Ն': 'N', 'Շ': 'Sh', 'Ո': 'Oh', 'Չ': 'Ch', 'Պ': 'P', 'Ջ': 'J', 'Ռ': 'Rr', 'Ս': 'S', 'Վ': 'V',
+            'Տ': 'T', 'Ր': 'R', 'Ց': 'Ts', 'ՈՒ': 'Oo', 'Փ': 'P', 'Ք': 'K', 'Օ': 'Oh', 'Ֆ': 'F',
             
             // Common Armenian words and phrases
             'մայրաքաղաք': 'capital',
@@ -155,7 +155,31 @@ class ArmTTS {
     }
     
     selectBestVoice() {
-        // Priority list of preferred voices (more natural sounding)
+        // Try to find Russian voice first (better for Armenian pronunciation)
+        this.preferredVoice = this.voices.find(voice => 
+            voice.lang.startsWith('ru') || 
+            voice.lang.includes('russian') ||
+            voice.name.toLowerCase().includes('russian')
+        );
+        
+        if (this.preferredVoice) {
+            console.log('Selected Russian voice:', this.preferredVoice.name, 'for better Armenian pronunciation');
+            return;
+        }
+        
+        // If no Russian voice, try Armenian voice
+        this.preferredVoice = this.voices.find(voice => 
+            voice.lang.startsWith('hy') || 
+            voice.lang.includes('armenian') ||
+            voice.name.toLowerCase().includes('armenian')
+        );
+        
+        if (this.preferredVoice) {
+            console.log('Selected Armenian voice:', this.preferredVoice.name);
+            return;
+        }
+        
+        // Priority list of preferred English voices (more natural sounding)
         const preferredVoices = [
             'Google UK English Female',
             'Google UK English Male', 
@@ -187,7 +211,7 @@ class ArmTTS {
             'Yuri'
         ];
         
-        // First try to find a preferred voice
+        // Try to find a preferred English voice
         for (const preferredName of preferredVoices) {
             this.preferredVoice = this.voices.find(voice => 
                 voice.name === preferredName && 
@@ -242,6 +266,115 @@ class ArmTTS {
     }
     
     /**
+     * Create more Armenian-sounding pronunciation
+     * @param {string} armenianText - Text in Armenian
+     * @returns {string} - More Armenian-sounding phonetic text
+     */
+    convertToArmenianPhonetic(armenianText) {
+        // For Russian voice, try to keep more Armenian sounds
+        let phoneticText = armenianText;
+        
+        // Special mappings for Russian voice to sound more Armenian
+        const armenianMappings = {
+            // Keep Armenian sounds that Russian can pronounce
+            'Հայաստան': 'Hayastan',
+            'Ռուսաստան': 'Rusastan', 
+            'Գերմանիա': 'Germania',
+            'Ֆրանսիա': 'Fransia',
+            'Իտալիա': 'Italia',
+            'Իսպանիա': 'Ispania',
+            'Մեծ Բրիտանիա': 'Mets Britania',
+            'Նիդերլանդներ': 'Niderlandner',
+            'Բելգիա': 'Belgia',
+            'Շվեյցարիա': 'Shveitsaria',
+            'Ավստրիա': 'Avstria',
+            'Շվեդիա': 'Shvedia',
+            'Նորվեգիա': 'Norvegia',
+            'Դանիա': 'Dania',
+            'Ֆինլանդիա': 'Finlandia',
+            'Լեհաստան': 'Lehastan',
+            'Չեխիա': 'Chekhia',
+            'Հունգարիա': 'Hungaria',
+            'Ռումինիա': 'Ruminia',
+            'Բուլղարիա': 'Bulgaria',
+            'Հունաստան': 'Hunastan',
+            'Թուրքիա': 'Turkia',
+            'Ուկրաինա': 'Ukraina',
+            'Բելառուս': 'Belarus',
+            'Լիտվա': 'Litva',
+            'Լատվիա': 'Latvia',
+            'Էստոնիա': 'Estonia',
+            'Իռլանդիա': 'Irlandia',
+            'Պորտուգալիա': 'Portugalia',
+            'Լյուքսեմբուրգ': 'Lyuksemburg',
+            'Մալթա': 'Malta',
+            'Կիպրոս': 'Kipros',
+            'Սլովակիա': 'Slovakia',
+            'Սլովենիա': 'Slovenia',
+            'Խորվաթիա': 'Khrovatia',
+            'Սերբիա': 'Serbia',
+            'Բոսնիա և Հերցեգովինա': 'Bosnia yev Hertsegovina',
+            'Չեռնոգորիա': 'Chernogoria',
+            'Ալբանիա': 'Albania',
+            'Հյուսիսային Մակեդոնիա': 'Hyusisayin Makedonia',
+            
+            // Capitals
+            'Երևան': 'Yerevan',
+            'Մոսկվա': 'Moskva',
+            'Բեռլին': 'Berlin',
+            'Փարիզ': 'Pariz',
+            'Հռոմ': 'Hrom',
+            'Մադրիդ': 'Madrid',
+            'Լոնդոն': 'London',
+            'Ամստերդամ': 'Amsterdam',
+            'Բրյուսել': 'Bryusel',
+            'Բեռն': 'Bern',
+            'Վիեննա': 'Vienna',
+            'Ստոկհոլմ': 'Stockholm',
+            'Օսլո': 'Oslo',
+            'Կոպենհագեն': 'Kopenhagen',
+            'Հելսինկի': 'Helsinki',
+            'Վարշավա': 'Varshava',
+            'Պրահա': 'Prakha',
+            'Բուդապեշտ': 'Budapesht',
+            'Բուխարեստ': 'Bukharest',
+            'Սոֆիա': 'Sofia',
+            'Աթենք': 'Atenk',
+            'Անկարա': 'Ankara',
+            'Կիև': 'Kiev',
+            'Մինսկ': 'Minsk',
+            'Վիլնյուս': 'Vilnyus',
+            'Ռիգա': 'Riga',
+            'Տալլին': 'Tallinn',
+            'Դուբլին': 'Dublin',
+            'Լիսաբոն': 'Lisabon',
+            'Վալետա': 'Valetta',
+            'Նիկոսիա': 'Nikosiya',
+            'Բրատիսլավա': 'Bratislava',
+            'Լյուբլյանա': 'Lyublyana',
+            'Զագրեբ': 'Zagreb',
+            'Բելգրադ': 'Belgrad',
+            'Սարաևո': 'Sarajevo',
+            'Պոդգորիցա': 'Podgoritsa',
+            'Տիրանա': 'Tirana',
+            'Սկոպիե': 'Skopje',
+            
+            // Common words
+            'մայրաքաղաք': 'mayrakaghak',
+            'երկիր': 'erkir',
+            'դրոշ': 'drosh'
+        };
+        
+        // Apply Armenian mappings
+        for (const [armenian, phonetic] of Object.entries(armenianMappings)) {
+            const regex = new RegExp(armenian.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            phoneticText = phoneticText.replace(regex, phonetic);
+        }
+        
+        return phoneticText;
+    }
+    
+    /**
      * Speak Armenian text using optimized voice selection
      * @param {string} text - Text to speak
      * @param {Object} options - Speech options
@@ -256,8 +389,15 @@ class ArmTTS {
         // Stop any current speech
         speechSynthesis.cancel();
         
-        // Convert Armenian text to phonetic English
-        const phoneticText = this.convertToPhonetic(text);
+        // Convert Armenian text to phonetic based on voice type
+        let phoneticText;
+        if (this.preferredVoice && this.preferredVoice.lang.startsWith('ru')) {
+            // Use Armenian phonetic for Russian voice
+            phoneticText = this.convertToArmenianPhonetic(text);
+        } else {
+            // Use English phonetic for other voices
+            phoneticText = this.convertToPhonetic(text);
+        }
         
         return new Promise((resolve, reject) => {
             const utterance = new SpeechSynthesisUtterance(phoneticText);
@@ -265,10 +405,19 @@ class ArmTTS {
             // Set voice
             if (this.preferredVoice) {
                 utterance.voice = this.preferredVoice;
+                // Set language based on voice
+                if (this.preferredVoice.lang.startsWith('ru')) {
+                    utterance.lang = 'ru-RU';
+                } else if (this.preferredVoice.lang.startsWith('hy')) {
+                    utterance.lang = 'hy-AM';
+                } else {
+                    utterance.lang = 'en-US';
+                }
+            } else {
+                utterance.lang = 'en-US';
             }
             
             // Set speech parameters
-            utterance.lang = 'en-US';
             utterance.volume = options.volume || this.volume;
             utterance.rate = options.rate || this.rate;
             utterance.pitch = options.pitch || this.pitch;
@@ -276,6 +425,8 @@ class ArmTTS {
             // Event handlers
             utterance.onstart = () => {
                 console.log('ArmTTS speaking:', phoneticText);
+                console.log('Using voice:', this.preferredVoice ? this.preferredVoice.name : 'default');
+                console.log('Voice language:', this.preferredVoice ? this.preferredVoice.lang : 'unknown');
                 resolve();
             };
             
