@@ -1201,6 +1201,7 @@ const translations = {
 const audioPlayer = document.getElementById('audioPlayer');
 const soundBtn = document.getElementById('soundBtn');
 const languageBtn = document.getElementById('languageBtn');
+const voiceTestBtn = document.getElementById('voiceTestBtn');
 const volumeSlider = document.getElementById('volumeSlider');
 
 // Initialize the app
@@ -1223,6 +1224,9 @@ function setupEventListeners() {
     
     // Language toggle
     languageBtn.addEventListener('click', toggleLanguage);
+    
+    // Voice test
+    voiceTestBtn.addEventListener('click', testVoices);
     
     // Volume control
     volumeSlider.addEventListener('input', function(e) {
@@ -1383,7 +1387,8 @@ function speakText(text) {
     let targetLang = 'en-US';
     
     if (currentLanguage === 'armenian') {
-        // For Armenian text, use advanced phonetic conversion
+        // For Armenian text, try different approaches for better sound
+        // First try with English names for better pronunciation
         textToSpeak = createAdvancedArmenianText(text);
         targetLang = 'en-US'; // Use English voice with phonetic text
     } else if (currentLanguage === 'russian') {
@@ -1401,8 +1406,8 @@ function speakText(text) {
         const utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = targetLang;
         utterance.volume = volume;
-        utterance.rate = 0.7; // Slightly faster for better pronunciation
-        utterance.pitch = 1.0; // Normal pitch for better clarity
+        utterance.rate = 0.8; // Natural speaking rate
+        utterance.pitch = 0.9; // Slightly lower pitch for more natural sound
         
         // Add event listeners for better control
         utterance.onstart = () => {
@@ -1417,22 +1422,73 @@ function speakText(text) {
         const speak = () => {
             const voices = speechSynthesis.getVoices();
             
-            // Try to find a good voice for the target language
-            let targetVoice = voices.find(voice => 
-                voice.lang.startsWith(targetLang.split('-')[0]) &&
-                (voice.name.toLowerCase().includes('female') || 
-                 voice.name.toLowerCase().includes('woman') ||
-                 voice.name.toLowerCase().includes('samantha') ||
-                 voice.name.toLowerCase().includes('karen') ||
-                 voice.name.toLowerCase().includes('anna'))
-            );
+            // Try to find the most natural voice for the target language
+            let targetVoice = null;
             
+            // Priority list of preferred voices (more natural sounding)
+            const preferredVoices = [
+                'Google UK English Female',
+                'Google UK English Male', 
+                'Google US English Female',
+                'Google US English Male',
+                'Microsoft Zira Desktop',
+                'Microsoft David Desktop',
+                'Samantha',
+                'Karen',
+                'Anna',
+                'Alex',
+                'Victoria',
+                'Daniel',
+                'Moira',
+                'Tessa',
+                'Veena',
+                'Rishi',
+                'Amélie',
+                'Thomas',
+                'Carmit',
+                'Lekha',
+                'Mariska',
+                'Monica',
+                'Nora',
+                'Paulina',
+                'Satu',
+                'Sin-ji',
+                'Ting-Ting',
+                'Yuri'
+            ];
+            
+            // First try to find a preferred voice
+            for (const preferredName of preferredVoices) {
+                targetVoice = voices.find(voice => 
+                    voice.name === preferredName && 
+                    voice.lang.startsWith(targetLang.split('-')[0])
+                );
+                if (targetVoice) break;
+            }
+            
+            // If no preferred voice found, try to find any female voice
+            if (!targetVoice) {
+                targetVoice = voices.find(voice => 
+                    voice.lang.startsWith(targetLang.split('-')[0]) &&
+                    (voice.name.toLowerCase().includes('female') || 
+                     voice.name.toLowerCase().includes('woman') ||
+                     voice.name.toLowerCase().includes('girl'))
+                );
+            }
+            
+            // If still no voice, try any voice for the language
             if (!targetVoice) {
                 targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
             }
             
+            // If still no voice, try any available voice
+            if (!targetVoice && voices.length > 0) {
+                targetVoice = voices[0];
+            }
+            
             if (targetVoice) {
                 utterance.voice = targetVoice;
+                console.log('Using voice:', targetVoice.name, 'for language:', targetLang);
             }
             
             speechSynthesis.speak(utterance);
@@ -1595,62 +1651,62 @@ function createSimplifiedText(armenianText) {
 }
 
 function createAdvancedArmenianText(armenianText) {
-    // Advanced phonetic conversion for better pronunciation
+    // Simplified phonetic conversion for more natural pronunciation
     const phoneticMappings = {
-        // Armenian letters to English phonetic equivalents
+        // Armenian letters to English phonetic equivalents (simplified)
         'ա': 'a', 'բ': 'b', 'գ': 'g', 'դ': 'd', 'ե': 'e', 'զ': 'z', 'է': 'e', 'ը': 'e', 'թ': 't', 'ժ': 'zh',
-        'ի': 'i', 'լ': 'l', 'խ': 'kh', 'ծ': 'ts', 'կ': 'k', 'հ': 'h', 'ձ': 'dz', 'ղ': 'gh', 'ճ': 'ch', 'մ': 'm',
+        'ի': 'i', 'լ': 'l', 'խ': 'h', 'ծ': 'ts', 'կ': 'k', 'հ': 'h', 'ձ': 'dz', 'ղ': 'gh', 'ճ': 'ch', 'մ': 'm',
         'յ': 'y', 'ն': 'n', 'շ': 'sh', 'ո': 'o', 'չ': 'ch', 'պ': 'p', 'ջ': 'j', 'ռ': 'r', 'ս': 's', 'վ': 'v',
         'տ': 't', 'ր': 'r', 'ց': 'ts', 'ու': 'u', 'փ': 'p', 'ք': 'k', 'և': 'ev', 'օ': 'o', 'ֆ': 'f',
         
         // Capital letters
         'Ա': 'A', 'Բ': 'B', 'Գ': 'G', 'Դ': 'D', 'Ե': 'E', 'Զ': 'Z', 'Է': 'E', 'Ը': 'E', 'Թ': 'T', 'Ժ': 'Zh',
-        'Ի': 'I', 'Լ': 'L', 'Խ': 'Kh', 'Ծ': 'Ts', 'Կ': 'K', 'Հ': 'H', 'Ձ': 'Dz', 'Ղ': 'Gh', 'Ճ': 'Ch', 'Մ': 'M',
+        'Ի': 'I', 'Լ': 'L', 'Խ': 'H', 'Ծ': 'Ts', 'Կ': 'K', 'Հ': 'H', 'Ձ': 'Dz', 'Ղ': 'Gh', 'Ճ': 'Ch', 'Մ': 'M',
         'Յ': 'Y', 'Ն': 'N', 'Շ': 'Sh', 'Ո': 'O', 'Չ': 'Ch', 'Պ': 'P', 'Ջ': 'J', 'Ռ': 'R', 'Ս': 'S', 'Վ': 'V',
         'Տ': 'T', 'Ր': 'R', 'Ց': 'Ts', 'ՈՒ': 'U', 'Փ': 'P', 'Ք': 'K', 'Օ': 'O', 'Ֆ': 'F',
         
-        // Common words and phrases
-        'մայրաքաղաք': 'mayrakaghak',
-        'Հայաստան': 'Hayastan',
-        'Ռուսաստան': 'Rusastan',
-        'Գերմանիա': 'Germania',
-        'Ֆրանսիա': 'Fransia',
-        'Իտալիա': 'Italia',
-        'Իսպանիա': 'Ispania',
-        'Մեծ Բրիտանիա': 'Mets Britania',
-        'Նիդերլանդներ': 'Niderlandner',
-        'Բելգիա': 'Belgia',
-        'Շվեյցարիա': 'Shveitsaria',
-        'Ավստրիա': 'Avstria',
-        'Շվեդիա': 'Shvedia',
-        'Նորվեգիա': 'Norvegia',
-        'Դանիա': 'Dania',
-        'Ֆինլանդիա': 'Finlandia',
-        'Լեհաստան': 'Lehastan',
-        'Չեխիա': 'Chekhia',
-        'Հունգարիա': 'Hungaria',
-        'Ռումինիա': 'Ruminia',
+        // Common words and phrases (simplified for better pronunciation)
+        'մայրաքաղաք': 'capital',
+        'Հայաստան': 'Armenia',
+        'Ռուսաստան': 'Russia',
+        'Գերմանիա': 'Germany',
+        'Ֆրանսիա': 'France',
+        'Իտալիա': 'Italy',
+        'Իսպանիա': 'Spain',
+        'Մեծ Բրիտանիա': 'United Kingdom',
+        'Նիդերլանդներ': 'Netherlands',
+        'Բելգիա': 'Belgium',
+        'Շվեյցարիա': 'Switzerland',
+        'Ավստրիա': 'Austria',
+        'Շվեդիա': 'Sweden',
+        'Նորվեգիա': 'Norway',
+        'Դանիա': 'Denmark',
+        'Ֆինլանդիա': 'Finland',
+        'Լեհաստան': 'Poland',
+        'Չեխիա': 'Czech Republic',
+        'Հունգարիա': 'Hungary',
+        'Ռումինիա': 'Romania',
         'Բուլղարիա': 'Bulgaria',
-        'Հունաստան': 'Hunastan',
-        'Թուրքիա': 'Turkia',
-        'Ուկրաինա': 'Ukraina',
+        'Հունաստան': 'Greece',
+        'Թուրքիա': 'Turkey',
+        'Ուկրաինա': 'Ukraine',
         'Բելառուս': 'Belarus',
-        'Լիտվա': 'Litva',
+        'Լիտվա': 'Lithuania',
         'Լատվիա': 'Latvia',
         'Էստոնիա': 'Estonia',
-        'Իռլանդիա': 'Irlandia',
-        'Պորտուգալիա': 'Portugalia',
-        'Լյուքսեմբուրգ': 'Lyuksemburg',
+        'Իռլանդիա': 'Ireland',
+        'Պորտուգալիա': 'Portugal',
+        'Լյուքսեմբուրգ': 'Luxembourg',
         'Մալթա': 'Malta',
-        'Կիպրոս': 'Kipros',
+        'Կիպրոս': 'Cyprus',
         'Սլովակիա': 'Slovakia',
         'Սլովենիա': 'Slovenia',
-        'Խորվաթիա': 'Khrovatia',
+        'Խորվաթիա': 'Croatia',
         'Սերբիա': 'Serbia',
-        'Բոսնիա և Հերցեգովինա': 'Bosnia yev Hertsegovina',
-        'Չեռնոգորիա': 'Chernogoria',
+        'Բոսնիա և Հերցեգովինա': 'Bosnia and Herzegovina',
+        'Չեռնոգորիա': 'Montenegro',
         'Ալբանիա': 'Albania',
-        'Հյուսիսային Մակեդոնիա': 'Hyusisayin Makedonia',
+        'Հյուսիսային Մակեդոնիա': 'North Macedonia',
         
         // Capitals
         'Երևան': 'Yerevan',
@@ -2214,6 +2270,45 @@ function updateCountryNames() {
         const emoji = text.match(/^[^\s]+/)?.[0] || '';
         element.textContent = `${emoji} ${translatedName}`;
     });
+}
+
+function testVoices() {
+    if (!soundEnabled) return;
+    
+    const voices = speechSynthesis.getVoices();
+    console.log('Available voices:', voices.map(v => `${v.name} (${v.lang})`));
+    
+    // Test different voices with a sample text
+    const testText = currentLanguage === 'armenian' ? 
+        createAdvancedArmenianText('Հայաստան, մայրաքաղաք Երևան') : 
+        'Armenia, capital Yerevan';
+    
+    let voiceIndex = 0;
+    
+    function testNextVoice() {
+        if (voiceIndex >= voices.length) {
+            console.log('Voice testing completed');
+            return;
+        }
+        
+        const voice = voices[voiceIndex];
+        console.log(`Testing voice ${voiceIndex + 1}/${voices.length}: ${voice.name} (${voice.lang})`);
+        
+        const utterance = new SpeechSynthesisUtterance(testText);
+        utterance.voice = voice;
+        utterance.volume = volume;
+        utterance.rate = 0.8;
+        utterance.pitch = 0.9;
+        
+        utterance.onend = () => {
+            voiceIndex++;
+            setTimeout(testNextVoice, 1000); // Wait 1 second between voices
+        };
+        
+        speechSynthesis.speak(utterance);
+    }
+    
+    testNextVoice();
 }
 
 // Load voices when available
