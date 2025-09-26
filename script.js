@@ -978,233 +978,41 @@ let testScore = 0;
 let currentQuestion = 0;
 let soundEnabled = true;
 let volume = 0.5;
-let currentLanguage = 'armenian'; // 'armenian', 'russian', 'english'
-let useOpenAI = false; // Toggle between OpenAI and Web Speech API
-let useArmTTS = false; // Toggle for Armenian TTS via RapidAPI
+let currentLanguage = 'armenian'; // Only Armenian language
+let useArmTTS = true; // Always use ArmTTS for Armenian
 
-// Language translations
+// Armenian translations only
 const translations = {
-    armenian: {
-        title: '🌍 Երկրների Դրոշներ 🌍',
-        learn: 'Ուսուցում',
-        test: 'Տեստ',
-        settings: 'Կարգավորումներ',
-        back: '← Վերադառնալ',
-        capital: 'Մայրաքաղաք',
-        listen: '🔊 Լսել',
-        next: 'Հաջորդ հարց',
-        newTest: 'Նոր տեստ',
-        soundOn: 'Ձայնը միացված է',
-        soundOff: 'Ձայնը անջատված է',
-        languageChanged: 'Լեզուն փոխվել է հայերեն',
-        correct: 'Ճիշտ է!',
-        incorrect: 'Սխալ է',
-        selectContinent: 'Ընտրեք մայրաքաղաքը',
-        whichCountry: 'Ո՞ր երկրի դրոշն է սա:',
-        volume: 'Ձայնի մակարդակ',
-        difficulty: 'Բարդություն',
-        easy: 'Հեշտ',
-        medium: 'Միջին',
-        hard: 'Բարդ',
-        europe: 'Եվրոպա',
-        asia: 'Ասիա',
-        africa: 'Աֆրիկա',
-        americas: 'Ամերիկա',
-        oceania: 'Օվկիանիա',
-        // Country names
-        countries: {
-            'Հայաստան': 'Հայաստան',
-            'Ռուսաստան': 'Ռուսաստան',
-            'Գերմանիա': 'Գերմանիա',
-            'Ֆրանսիա': 'Ֆրանսիա',
-            'Իտալիա': 'Իտալիա',
-            'Իսպանիա': 'Իսպանիա',
-            'Մեծ Բրիտանիա': 'Մեծ Բրիտանիա',
-            'Նիդերլանդներ': 'Նիդերլանդներ',
-            'Բելգիա': 'Բելգիա',
-            'Շվեյցարիա': 'Շվեյցարիա',
-            'Ավստրիա': 'Ավստրիա',
-            'Շվեդիա': 'Շվեդիա',
-            'Նորվեգիա': 'Նորվեգիա',
-            'Դանիա': 'Դանիա',
-            'Ֆինլանդիա': 'Ֆինլանդիա',
-            'Լեհաստան': 'Լեհաստան',
-            'Չեխիա': 'Չեխիա',
-            'Հունգարիա': 'Հունգարիա',
-            'Ռումինիա': 'Ռումինիա',
-            'Բուլղարիա': 'Բուլղարիա',
-            'Հունաստան': 'Հունաստան',
-            'Թուրքիա': 'Թուրքիա',
-            'Ուկրաինա': 'Ուկրաինա',
-            'Բելառուս': 'Բելառուս',
-            'Լիտվա': 'Լիտվա',
-            'Լատվիա': 'Լատվիա',
-            'Էստոնիա': 'Էստոնիա',
-            'Իռլանդիա': 'Իռլանդիա',
-            'Պորտուգալիա': 'Պորտուգալիա',
-            'Լյուքսեմբուրգ': 'Լյուքսեմբուրգ',
-            'Մալթա': 'Մալթա',
-            'Կիպրոս': 'Կիպրոս',
-            'Սլովակիա': 'Սլովակիա',
-            'Սլովենիա': 'Սլովենիա',
-            'Խորվաթիա': 'Խորվաթիա',
-            'Սերբիա': 'Սերբիա',
-            'Բոսնիա և Հերցեգովինա': 'Բոսնիա և Հերցեգովինա',
-            'Չեռնոգորիա': 'Չեռնոգորիա',
-            'Ալբանիա': 'Ալբանիա',
-            'Հյուսիսային Մակեդոնիա': 'Հյուսիսային Մակեդոնիա'
-        }
-    },
-    russian: {
-        title: '🌍 Флаги Стран 🌍',
-        learn: 'Обучение',
-        test: 'Тест',
-        settings: 'Настройки',
-        back: '← Назад',
-        capital: 'Столица',
-        listen: '🔊 Слушать',
-        next: 'Следующий вопрос',
-        newTest: 'Новый тест',
-        soundOn: 'Звук включен',
-        soundOff: 'Звук выключен',
-        languageChanged: 'Язык изменен на русский',
-        correct: 'Правильно!',
-        incorrect: 'Неправильно',
-        selectContinent: 'Выберите континент',
-        whichCountry: 'Флаг какой страны это?',
-        volume: 'Громкость',
-        difficulty: 'Сложность',
-        easy: 'Легко',
-        medium: 'Средне',
-        hard: 'Сложно',
-        europe: 'Европа',
-        asia: 'Азия',
-        africa: 'Африка',
-        americas: 'Америка',
-        oceania: 'Океания',
-        // Country names
-        countries: {
-            'Հայաստան': 'Армения',
-            'Ռուսաստան': 'Россия',
-            'Գերմանիա': 'Германия',
-            'Ֆրանսիա': 'Франция',
-            'Իտալիա': 'Италия',
-            'Իսպանիա': 'Испания',
-            'Մեծ Բրիտանիա': 'Великобритания',
-            'Նիդերլանդներ': 'Нидерланды',
-            'Բելգիա': 'Бельгия',
-            'Շվեյցարիա': 'Швейцария',
-            'Ավստրիա': 'Австрия',
-            'Շվեդիա': 'Швеция',
-            'Նորվեգիա': 'Норвегия',
-            'Դանիա': 'Дания',
-            'Ֆինլանդիա': 'Финляндия',
-            'Լեհաստան': 'Польша',
-            'Չեխիա': 'Чехия',
-            'Հունգարիա': 'Венгрия',
-            'Ռումինիա': 'Румыния',
-            'Բուլղարիա': 'Болгария',
-            'Հունաստան': 'Греция',
-            'Թուրքիա': 'Турция',
-            'Ուկրաինա': 'Украина',
-            'Բելառուս': 'Беларусь',
-            'Լիտվա': 'Литва',
-            'Լատվիա': 'Латвия',
-            'Էստոնիա': 'Эстония',
-            'Իռլանդիա': 'Ирландия',
-            'Պորտուգալիա': 'Португалия',
-            'Լյուքսեմբուրգ': 'Люксембург',
-            'Մալթա': 'Мальта',
-            'Կիպրոս': 'Кипр',
-            'Սլովակիա': 'Словакия',
-            'Սլովենիա': 'Словения',
-            'Խորվաթիա': 'Хорватия',
-            'Սերբիա': 'Сербия',
-            'Բոսնիա և Հերցեգովինա': 'Босния и Герцеговина',
-            'Չեռնոգորիա': 'Черногория',
-            'Ալբանիա': 'Албания',
-            'Հյուսիսային Մակեդոնիա': 'Северная Македония'
-        }
-    },
-    english: {
-        title: '🌍 Country Flags 🌍',
-        learn: 'Learn',
-        test: 'Test',
-        settings: 'Settings',
-        back: '← Back',
-        capital: 'Capital',
-        listen: '🔊 Listen',
-        next: 'Next Question',
-        newTest: 'New Test',
-        soundOn: 'Sound is on',
-        soundOff: 'Sound is off',
-        languageChanged: 'Language changed to English',
-        correct: 'Correct!',
-        incorrect: 'Incorrect',
-        selectContinent: 'Select Continent',
-        whichCountry: 'Which country flag is this?',
-        volume: 'Volume',
-        difficulty: 'Difficulty',
-        easy: 'Easy',
-        medium: 'Medium',
-        hard: 'Hard',
-        europe: 'Europe',
-        asia: 'Asia',
-        africa: 'Africa',
-        americas: 'Americas',
-        oceania: 'Oceania',
-        // Country names
-        countries: {
-            'Հայաստան': 'Armenia',
-            'Ռուսաստան': 'Russia',
-            'Գերմանիա': 'Germany',
-            'Ֆրանսիա': 'France',
-            'Իտալիա': 'Italy',
-            'Իսպանիա': 'Spain',
-            'Մեծ Բրիտանիա': 'United Kingdom',
-            'Նիդերլանդներ': 'Netherlands',
-            'Բելգիա': 'Belgium',
-            'Շվեյցարիա': 'Switzerland',
-            'Ավստրիա': 'Austria',
-            'Շվեդիա': 'Sweden',
-            'Նորվեգիա': 'Norway',
-            'Դանիա': 'Denmark',
-            'Ֆինլանդիա': 'Finland',
-            'Լեհաստան': 'Poland',
-            'Չեխիա': 'Czech Republic',
-            'Հունգարիա': 'Hungary',
-            'Ռումինիա': 'Romania',
-            'Բուլղարիա': 'Bulgaria',
-            'Հունաստան': 'Greece',
-            'Թուրքիա': 'Turkey',
-            'Ուկրաինա': 'Ukraine',
-            'Բելառուս': 'Belarus',
-            'Լիտվա': 'Lithuania',
-            'Լատվիա': 'Latvia',
-            'Էստոնիա': 'Estonia',
-            'Իռլանդիա': 'Ireland',
-            'Պորտուգալիա': 'Portugal',
-            'Լյուքսեմբուրգ': 'Luxembourg',
-            'Մալթա': 'Malta',
-            'Կիպրոս': 'Cyprus',
-            'Սլովակիա': 'Slovakia',
-            'Սլովենիա': 'Slovenia',
-            'Խորվաթիա': 'Croatia',
-            'Սերբիա': 'Serbia',
-            'Բոսնիա և Հերցեգովինա': 'Bosnia and Herzegovina',
-            'Չեռնոգորիա': 'Montenegro',
-            'Ալբանիա': 'Albania',
-            'Հյուսիսային Մակեդոնիա': 'North Macedonia'
-        }
-    }
+    title: '🌍 Երկրների Դրոշներ 🌍',
+    learn: 'Ուսուցում',
+    test: 'Տեստ',
+    settings: 'Կարգավորումներ',
+    back: '← Վերադառնալ',
+    capital: 'Մայրաքաղաք',
+    listen: '🔊 Լսել',
+    next: 'Հաջորդ հարց',
+    newTest: 'Նոր տեստ',
+    soundOn: 'Ձայնը միացված է',
+    soundOff: 'Ձայնը անջատված է',
+    correct: 'Ճիշտ է!',
+    incorrect: 'Սխալ է',
+    selectContinent: 'Ընտրեք մայրաքաղաքը',
+    whichCountry: 'Ո՞ր երկրի դրոշն է սա:',
+    volume: 'Ձայնի մակարդակ',
+    difficulty: 'Բարդություն',
+    easy: 'Հեշտ',
+    medium: 'Միջին',
+    hard: 'Բարդ',
+    europe: 'Եվրոպա',
+    asia: 'Ասիա',
+    africa: 'Աֆրիկա',
+    americas: 'Ամերիկա',
+    oceania: 'Օվկիանիա'
 };
 
 // DOM Elements
 const audioPlayer = document.getElementById('audioPlayer');
 const soundBtn = document.getElementById('soundBtn');
-const languageBtn = document.getElementById('languageBtn');
-const voiceTestBtn = document.getElementById('voiceTestBtn');
-const armTTSBtn = document.getElementById('armTTSBtn');
 const volumeSlider = document.getElementById('volumeSlider');
 
 // Initialize the app
@@ -1224,15 +1032,6 @@ function initializeApp() {
 function setupEventListeners() {
     // Sound toggle
     soundBtn.addEventListener('click', toggleSound);
-    
-    // Language toggle
-    languageBtn.addEventListener('click', toggleLanguage);
-    
-    // Voice test
-    voiceTestBtn.addEventListener('click', testVoices);
-    
-    // ArmTTS toggle
-    armTTSBtn.addEventListener('click', toggleArmTTS);
     
     // Volume control
     volumeSlider.addEventListener('input', function(e) {
@@ -1287,12 +1086,9 @@ function createCountryCard(country) {
     card.className = 'country-card';
     card.onclick = () => showCountryModal(country);
     
-    const t = translations[currentLanguage];
-    const translatedName = t.countries[country.name] || country.name;
-    
     card.innerHTML = `
-        <img src="${country.flag}" alt="${translatedName}" class="country-flag">
-        <div class="country-name">${translatedName}</div>
+        <img src="${country.flag}" alt="${country.name}" class="country-flag">
+        <div class="country-name">${country.name}</div>
     `;
     
     return card;
@@ -1305,12 +1101,9 @@ function showCountryModal(country) {
     const countryCapital = document.getElementById('countryCapital');
     const countrySymbol = document.getElementById('countrySymbol');
     
-    const t = translations[currentLanguage];
-    const translatedName = t.countries[country.name] || country.name;
-    
-    countryName.textContent = translatedName;
+    countryName.textContent = country.name;
     countryFlag.src = country.flag;
-    countryFlag.alt = translatedName;
+    countryFlag.alt = country.name;
     countryCapital.textContent = country.capital;
     countrySymbol.textContent = country.symbol;
     
@@ -1388,28 +1181,15 @@ function speakText(text) {
     // Stop any current speech
     speechSynthesis.cancel();
     
-    // Convert text based on current language
-    let textToSpeak = text;
-    let targetLang = 'en-US';
-    
-    if (currentLanguage === 'armenian') {
-        // For Armenian text, try Armenian TTS first if enabled
-        if (useArmTTS) {
-            speakWithArmTTS(text);
-            return;
-        }
-        // Fallback to phonetic conversion
-        textToSpeak = createAdvancedArmenianText(text);
-        targetLang = 'en-US'; // Use English voice with phonetic text
-    } else if (currentLanguage === 'russian') {
-        // Convert to Russian - use direct translation from translations object
-        textToSpeak = convertToRussian(text);
-        targetLang = 'ru-RU';
-    } else if (currentLanguage === 'english') {
-        // Convert to English - use direct translation from translations object
-        textToSpeak = convertToEnglish(text);
-        targetLang = 'en-US';
+    // Always use ArmTTS for Armenian text
+    if (useArmTTS) {
+        speakWithArmTTS(text);
+        return;
     }
+    
+    // Fallback to phonetic conversion if ArmTTS fails
+    const textToSpeak = createAdvancedArmenianText(text);
+    const targetLang = 'en-US';
     
     // Use Web Speech API
     if ('speechSynthesis' in window) {
@@ -1770,63 +1550,7 @@ function createAdvancedArmenianText(armenianText) {
     return phoneticText;
 }
 
-function convertToRussian(text) {
-    // Convert Armenian text to Russian using translations object
-    const t = translations.russian;
-    let russianText = text;
-    
-    // Convert country names
-    for (const [armenian, russian] of Object.entries(t.countries)) {
-        russianText = russianText.replace(new RegExp(armenian, 'g'), russian);
-    }
-    
-    // Convert common words
-    const commonWords = {
-        'մայրաքաղաք': 'столица',
-        'Ձայնը միացված է': 'Звук включен',
-        'Ձայնը անջատված է': 'Звук выключен',
-        'Լեզուն փոխվել է հայերեն': 'Язык изменен на армянский',
-        'Լեզուն փոխվել է ռուսերեն': 'Язык изменен на русский',
-        'Լեզուն փոխվել է անգլերեն': 'Язык изменен на английский',
-        'Ճիշտ է!': 'Правильно!',
-        'Սխալ է': 'Неправильно'
-    };
-    
-    for (const [armenian, russian] of Object.entries(commonWords)) {
-        russianText = russianText.replace(new RegExp(armenian, 'g'), russian);
-    }
-    
-    return russianText;
-}
-
-function convertToEnglish(text) {
-    // Convert Armenian text to English using translations object
-    const t = translations.english;
-    let englishText = text;
-    
-    // Convert country names
-    for (const [armenian, english] of Object.entries(t.countries)) {
-        englishText = englishText.replace(new RegExp(armenian, 'g'), english);
-    }
-    
-    // Convert common words
-    const commonWords = {
-        'մայրաքաղաք': 'capital',
-        'Ձայնը միացված է': 'Sound is on',
-        'Ձայնը անջատված է': 'Sound is off',
-        'Լեզուն փոխվել է հայերեն': 'Language changed to Armenian',
-        'Լեզուն փոխվել է ռուսերեն': 'Language changed to Russian',
-        'Լեզուն փոխվել է անգլերեն': 'Language changed to English',
-        'Ճիշտ է!': 'Correct!',
-        'Սխալ է': 'Incorrect'
-    };
-    
-    for (const [armenian, english] of Object.entries(commonWords)) {
-        englishText = englishText.replace(new RegExp(armenian, 'g'), english);
-    }
-    
-    return englishText;
-}
+// Translation functions removed - only Armenian language supported
 
 // Test Functions
 function startTest() {
@@ -1856,7 +1580,7 @@ function showTestQuestion() {
     const test = currentTest;
     const question = test.countries[test.currentQuestion];
     const allCountries = Object.values(countriesData).flat();
-    const t = translations[currentLanguage];
+    const t = translations;
     
     // Update progress
     const progress = ((test.currentQuestion + 1) / test.countries.length) * 100;
@@ -1866,7 +1590,7 @@ function showTestQuestion() {
     // Set question
     document.getElementById('testQuestion').textContent = t.whichCountry;
     document.getElementById('testFlag').src = question.flag;
-    document.getElementById('testFlag').alt = t.countries[question.name] || question.name;
+    document.getElementById('testFlag').alt = question.name;
     
     // Generate options (correct answer + 3 random wrong answers)
     const wrongAnswers = allCountries
@@ -1882,8 +1606,7 @@ function showTestQuestion() {
     options.forEach((option, index) => {
         const optionBtn = document.createElement('button');
         optionBtn.className = 'test-option';
-        const translatedName = t.countries[option.name] || option.name;
-        optionBtn.innerHTML = `${option.symbol} ${translatedName}`;
+        optionBtn.innerHTML = `${option.symbol} ${option.name}`;
         optionBtn.onclick = () => selectAnswer(option, optionBtn);
         optionsContainer.appendChild(optionBtn);
     });
@@ -1905,15 +1628,12 @@ function selectAnswer(selectedCountry, buttonElement) {
     });
     
     // Highlight correct/incorrect answers
-    const t = translations[currentLanguage];
     options.forEach(option => {
         const countryName = option.textContent.replace(/^[^\s]+\s/, ''); // Remove emoji and space
-        const translatedCorrectName = t.countries[correctCountry.name] || correctCountry.name;
-        const translatedSelectedName = t.countries[selectedCountry.name] || selectedCountry.name;
         
-        if (countryName === translatedCorrectName) {
+        if (countryName === correctCountry.name) {
             option.classList.add('correct');
-        } else if (countryName === translatedSelectedName && !isCorrect) {
+        } else if (countryName === selectedCountry.name && !isCorrect) {
             option.classList.add('incorrect');
         }
     });
@@ -1926,17 +1646,16 @@ function selectAnswer(selectedCountry, buttonElement) {
     // Show feedback
     const feedback = document.getElementById('testFeedback');
     const feedbackText = document.getElementById('feedbackText');
-    
-    const translatedCorrectName = t.countries[correctCountry.name] || correctCountry.name;
+    const t = translations;
     
     if (isCorrect) {
         feedback.classList.add('correct');
         feedback.classList.remove('incorrect');
-        feedbackText.textContent = `${t.correct} 🎉 ${translatedCorrectName} - ${correctCountry.capital}`;
+        feedbackText.textContent = `${t.correct} 🎉 ${correctCountry.name} - ${correctCountry.capital}`;
     } else {
         feedback.classList.add('incorrect');
         feedback.classList.remove('correct');
-        feedbackText.textContent = `${t.incorrect} 😔 ${translatedCorrectName} - ${correctCountry.capital}`;
+        feedbackText.textContent = `${t.incorrect} 😔 ${correctCountry.name} - ${correctCountry.capital}`;
     }
     
     feedback.classList.remove('hidden');
@@ -2017,37 +1736,16 @@ function toggleSound() {
     soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
     
     if (soundEnabled) {
-        speakText(translations[currentLanguage].soundOn);
+        speakText(translations.soundOn);
     } else {
-        speakText(translations[currentLanguage].soundOff);
+        speakText(translations.soundOff);
     }
 }
 
-function toggleLanguage() {
-    const languages = ['armenian', 'russian', 'english'];
-    const currentIndex = languages.indexOf(currentLanguage);
-    const nextIndex = (currentIndex + 1) % languages.length;
-    currentLanguage = languages[nextIndex];
-    
-    // Update button icon
-    const icons = {
-        'armenian': '🇦🇲',
-        'russian': '🇷🇺',
-        'english': '🇺🇸'
-    };
-    languageBtn.textContent = icons[currentLanguage];
-    
-    // Update interface text
-    updateInterfaceLanguage();
-    
-    // Show confirmation message
-    if (soundEnabled) {
-        speakText(translations[currentLanguage].languageChanged);
-    }
-}
+// Language toggle removed - only Armenian language supported
 
 function updateInterfaceLanguage() {
-    const t = translations[currentLanguage];
+    const t = translations;
     
     // Update title
     document.querySelector('.title').textContent = t.title;
@@ -2116,97 +1814,14 @@ function updateInterfaceLanguage() {
     if (continentTitle && currentContinent) {
         continentTitle.textContent = continentNames[currentContinent] || t.selectContinent;
     }
-    
-    // Update country names in the current view
-    updateCountryNames();
 }
 
 function updateCountryNames() {
-    const t = translations[currentLanguage];
-    
-    // Update country names in countries grid
-    document.querySelectorAll('.country-name').forEach(element => {
-        const armenianName = element.textContent;
-        const translatedName = t.countries[armenianName] || armenianName;
-        element.textContent = translatedName;
-    });
-    
-    // Update country names in modal
-    const countryNameElement = document.getElementById('countryName');
-    if (countryNameElement) {
-        const armenianName = countryNameElement.textContent;
-        const translatedName = t.countries[armenianName] || armenianName;
-        countryNameElement.textContent = translatedName;
-    }
-    
-    // Update country names in test options
-    document.querySelectorAll('.test-option').forEach(element => {
-        const text = element.textContent;
-        // Extract country name (remove emoji and space)
-        const countryName = text.replace(/^[^\s]+\s/, '');
-        const translatedName = t.countries[countryName] || countryName;
-        const emoji = text.match(/^[^\s]+/)?.[0] || '';
-        element.textContent = `${emoji} ${translatedName}`;
-    });
+    // No need to translate country names - they are already in Armenian
+    // This function is kept for compatibility but does nothing
 }
 
-function testVoices() {
-    if (!soundEnabled) return;
-    
-    const voices = speechSynthesis.getVoices();
-    console.log('Available voices:', voices.map(v => `${v.name} (${v.lang})`));
-    
-    // Test different voices with a sample text
-    const testText = currentLanguage === 'armenian' ? 
-        createAdvancedArmenianText('Հայաստան, մայրաքաղաք Երևան') : 
-        'Armenia, capital Yerevan';
-    
-    let voiceIndex = 0;
-    
-    function testNextVoice() {
-        if (voiceIndex >= voices.length) {
-            console.log('Voice testing completed');
-            return;
-        }
-        
-        const voice = voices[voiceIndex];
-        console.log(`Testing voice ${voiceIndex + 1}/${voices.length}: ${voice.name} (${voice.lang})`);
-        
-        const utterance = new SpeechSynthesisUtterance(testText);
-        utterance.voice = voice;
-        utterance.volume = volume;
-        utterance.rate = 0.8;
-        utterance.pitch = 0.9;
-        
-        utterance.onend = () => {
-            voiceIndex++;
-            setTimeout(testNextVoice, 1000); // Wait 1 second between voices
-        };
-        
-        speechSynthesis.speak(utterance);
-    }
-    
-    testNextVoice();
-}
-
-function toggleArmTTS() {
-    useArmTTS = !useArmTTS;
-    
-    // Update button appearance
-    if (useArmTTS) {
-        armTTSBtn.classList.add('active');
-        armTTSBtn.title = 'ArmTTS enabled (click to disable)';
-    } else {
-        armTTSBtn.classList.remove('active');
-        armTTSBtn.title = 'ArmTTS disabled (click to enable)';
-    }
-    
-    // Show confirmation message
-    if (soundEnabled) {
-        const message = useArmTTS ? 'ArmTTS միացված է' : 'ArmTTS անջատված է';
-        speakText(message);
-    }
-}
+// Voice testing and ArmTTS toggle removed - ArmTTS is always enabled
 
 // Armenian TTS via RapidAPI
 async function speakWithArmTTS(text) {
