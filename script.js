@@ -980,6 +980,7 @@ let soundEnabled = true;
 let volume = 0.5;
 let currentLanguage = 'armenian'; // 'armenian', 'russian', 'english'
 let useOpenAI = false; // Toggle between OpenAI and Web Speech API
+let useArmTTS = false; // Toggle for Armenian TTS via RapidAPI
 
 // Language translations
 const translations = {
@@ -1203,6 +1204,7 @@ const audioPlayer = document.getElementById('audioPlayer');
 const soundBtn = document.getElementById('soundBtn');
 const languageBtn = document.getElementById('languageBtn');
 const voiceTestBtn = document.getElementById('voiceTestBtn');
+const armTTSBtn = document.getElementById('armTTSBtn');
 const volumeSlider = document.getElementById('volumeSlider');
 
 // Initialize the app
@@ -1228,6 +1230,9 @@ function setupEventListeners() {
     
     // Voice test
     voiceTestBtn.addEventListener('click', testVoices);
+    
+    // ArmTTS toggle
+    armTTSBtn.addEventListener('click', toggleArmTTS);
     
     // Volume control
     volumeSlider.addEventListener('input', function(e) {
@@ -1388,8 +1393,12 @@ function speakText(text) {
     let targetLang = 'en-US';
     
     if (currentLanguage === 'armenian') {
-        // For Armenian text, try different approaches for better sound
-        // First try with English names for better pronunciation
+        // For Armenian text, try Armenian TTS first if enabled
+        if (useArmTTS) {
+            speakWithArmTTS(text);
+            return;
+        }
+        // Fallback to phonetic conversion
         textToSpeak = createAdvancedArmenianText(text);
         targetLang = 'en-US'; // Use English voice with phonetic text
     } else if (currentLanguage === 'russian') {
@@ -2178,6 +2187,81 @@ function testVoices() {
     }
     
     testNextVoice();
+}
+
+function toggleArmTTS() {
+    useArmTTS = !useArmTTS;
+    
+    // Update button appearance
+    if (useArmTTS) {
+        armTTSBtn.classList.add('active');
+        armTTSBtn.title = 'ArmTTS enabled (click to disable)';
+    } else {
+        armTTSBtn.classList.remove('active');
+        armTTSBtn.title = 'ArmTTS disabled (click to enable)';
+    }
+    
+    // Show confirmation message
+    if (soundEnabled) {
+        const message = useArmTTS ? 'ArmTTS միացված է' : 'ArmTTS անջատված է';
+        speakText(message);
+    }
+}
+
+// Armenian TTS via RapidAPI
+async function speakWithArmTTS(text) {
+    if (!soundEnabled) return;
+    
+    try {
+        // You need to get a RapidAPI key from https://rapidapi.com/albertgrigoryan/api/armtts1/pricing
+        const RAPIDAPI_KEY = 'YOUR_RAPIDAPI_KEY_HERE'; // Replace with your actual key
+        
+        if (RAPIDAPI_KEY === 'YOUR_RAPIDAPI_KEY_HERE') {
+            console.warn('RapidAPI key not configured. Please get a key from https://rapidapi.com/albertgrigoryan/api/armtts1/pricing');
+            // Fallback to phonetic conversion
+            const phoneticText = createAdvancedArmenianText(text);
+            speakText(phoneticText);
+            return;
+        }
+        
+        const response = await fetch('https://armtts1.p.rapidapi.com/generate', {
+            method: 'POST',
+            headers: {
+                'X-RapidAPI-Key': RAPIDAPI_KEY,
+                'X-RapidAPI-Host': 'armtts1.p.rapidapi.com',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                text: text,
+                speed: 1.0
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        
+        // Play the audio
+        const audio = new Audio(audioUrl);
+        audio.volume = volume;
+        audio.play();
+        
+        // Clean up the URL after playing
+        audio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+        };
+        
+        console.log('ArmTTS audio generated and playing');
+        
+    } catch (error) {
+        console.error('ArmTTS error:', error);
+        // Fallback to phonetic conversion
+        const phoneticText = createAdvancedArmenianText(text);
+        speakText(phoneticText);
+    }
 }
 
 // Load voices when available

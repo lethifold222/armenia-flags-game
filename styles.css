@@ -60,7 +60,7 @@ body {
     gap: 10px;
 }
 
-.sound-btn, .language-btn, .voice-test-btn, .tts-toggle-btn {
+.sound-btn, .language-btn, .voice-test-btn, .arm-tts-btn {
     background: #ff6b6b;
     border: none;
     border-radius: 50%;
@@ -82,12 +82,12 @@ body {
     box-shadow: 0 4px 15px rgba(255, 167, 38, 0.3);
 }
 
-.tts-toggle-btn {
+.arm-tts-btn {
     background: #9c27b0;
     box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);
 }
 
-.tts-toggle-btn.active {
+.arm-tts-btn.active {
     background: #4caf50;
     box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
 }
