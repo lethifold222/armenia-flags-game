@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Պատրաստի Ուսուցում - Երկրների Դրոշներ</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Comic+Neue:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">🌍 Երկրների Դրոշներ 🌍</h1>
+            <div class="sound-toggle">
+                <button id="soundBtn" class="sound-btn">🔊</button>
+            </div>
+        </header>
+
+        <!-- Main Menu -->
+        <div id="mainMenu" class="menu-screen">
+            <div class="menu-buttons">
+                <button class="menu-btn learn-btn" onclick="showContinents()">
+                    <span class="btn-icon">📚</span>
+                    <span class="btn-text">Ուսուցում</span>
+                </button>
+                <button class="menu-btn test-btn" onclick="startTest()">
+                    <span class="btn-icon">🧠</span>
+                    <span class="btn-text">Տեստ</span>
+                </button>
+                <button class="menu-btn settings-btn" onclick="showSettings()">
+                    <span class="btn-icon">⚙️</span>
+                    <span class="btn-text">Կարգավորումներ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Continents Menu -->
+        <div id="continentsMenu" class="menu-screen hidden">
+            <h2 class="section-title">Ընտրեք մայրցամաքը</h2>
+            <div class="continents-grid">
+                <button class="continent-btn" onclick="showCountries('europe')">
+                    <span class="continent-icon">🇪🇺</span>
+                    <span class="continent-name">Եվրոպա</span>
+                </button>
+                <button class="continent-btn" onclick="showCountries('asia')">
+                    <span class="continent-icon">🌏</span>
+                    <span class="continent-name">Ասիա</span>
+                </button>
+                <button class="continent-btn" onclick="showCountries('africa')">
+                    <span class="continent-icon">🌍</span>
+                    <span class="continent-name">Աֆրիկա</span>
+                </button>
+                <button class="continent-btn" onclick="showCountries('americas')">
+                    <span class="continent-icon">🌎</span>
+                    <span class="continent-name">Ամերիկա</span>
+                </button>
+                <button class="continent-btn" onclick="showCountries('oceania')">
+                    <span class="continent-icon">🌊</span>
+                    <span class="continent-name">Օվկիանիա</span>
+                </button>
+            </div>
+            <button class="back-btn" onclick="showMainMenu()">← Վերադառնալ</button>
+        </div>
+
+        <!-- Countries Grid -->
+        <div id="countriesGrid" class="countries-screen hidden">
+            <h2 id="continentTitle" class="section-title"></h2>
+            <div id="countriesContainer" class="countries-container">
+                <!-- Countries will be dynamically loaded here -->
+            </div>
+            <button class="back-btn" onclick="showContinents()">← Վերադառնալ</button>
+        </div>
+
+        <!-- Country Detail Modal -->
+        <div id="countryModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="countryName"></h3>
+                    <button class="close-btn" onclick="closeModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="flag-display">
+                        <img id="countryFlag" src="" alt="">
+                    </div>
+                    <div class="country-info">
+                        <p class="capital">Մայրաքաղաք: <span id="countryCapital"></span></p>
+                        <div id="countrySymbol" class="country-symbol"></div>
+                    </div>
+                    <div class="audio-controls">
+                        <button class="audio-btn" onclick="playCountryAudio()">🔊 Լսել</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Screen -->
+        <div id="testScreen" class="test-screen hidden">
+            <h2 class="section-title">Տեստ</h2>
+            <div class="test-progress">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <span id="progressText">1/10</span>
+            </div>
+            <div class="test-question">
+                <h3 id="testQuestion"></h3>
+                <img id="testFlag" src="" alt="" class="test-flag">
+            </div>
+            <div id="testOptions" class="test-options">
+                <!-- Options will be dynamically generated -->
+            </div>
+            <div class="test-feedback hidden" id="testFeedback">
+                <div id="feedbackText"></div>
+                <button class="next-btn" onclick="nextQuestion()">Հաջորդ հարց</button>
+            </div>
+            <button class="back-btn" onclick="showMainMenu()">← Վերադառնալ</button>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settingsScreen" class="menu-screen hidden">
+            <h2 class="section-title">Կարգավորումներ</h2>
+            <div class="settings-options">
+                <div class="setting-item">
+                    <label for="volumeSlider">Ձայնի մակարդակ</label>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="50">
+                </div>
+                <div class="setting-item">
+                    <label for="difficultySelect">Բարդություն</label>
+                    <select id="difficultySelect">
+                        <option value="easy">Հեշտ</option>
+                        <option value="medium">Միջին</option>
+                        <option value="hard">Բարդ</option>
+                    </select>
+                </div>
+            </div>
+            <button class="back-btn" onclick="showMainMenu()">← Վերադառնալ</button>
+        </div>
+
+        <!-- Audio Element -->
+        <audio id="audioPlayer" preload="auto"></audio>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

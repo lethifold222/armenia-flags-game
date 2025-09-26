@@ -1,0 +1,1335 @@
+// Game Data - Countries by Continent with Armenian names
+const countriesData = {
+    europe: [
+        {
+            name: "Հայաստան",
+            capital: "Երևան",
+            flag: "https://flagcdn.com/w320/am.png",
+            symbol: "🏔️",
+            audio: "Հայաստան, մայրաքաղաք Երևան"
+        },
+        {
+            name: "Ռուսաստան",
+            capital: "Մոսկվա",
+            flag: "https://flagcdn.com/w320/ru.png",
+            symbol: "🐻",
+            audio: "Ռուսաստան, մայրաքաղաք Մոսկվա"
+        },
+        {
+            name: "Գերմանիա",
+            capital: "Բեռլին",
+            flag: "https://flagcdn.com/w320/de.png",
+            symbol: "🍺",
+            audio: "Գերմանիա, մայրաքաղաք Բեռլին"
+        },
+        {
+            name: "Ֆրանսիա",
+            capital: "Փարիզ",
+            flag: "https://flagcdn.com/w320/fr.png",
+            symbol: "🗼",
+            audio: "Ֆրանսիա, մայրաքաղաք Փարիզ"
+        },
+        {
+            name: "Իտալիա",
+            capital: "Հռոմ",
+            flag: "https://flagcdn.com/w320/it.png",
+            symbol: "🍕",
+            audio: "Իտալիա, մայրաքաղաք Հռոմ"
+        },
+        {
+            name: "Իսպանիա",
+            capital: "Մադրիդ",
+            flag: "https://flagcdn.com/w320/es.png",
+            symbol: "🐂",
+            audio: "Իսպանիա, մայրաքաղաք Մադրիդ"
+        },
+        {
+            name: "Մեծ Բրիտանիա",
+            capital: "Լոնդոն",
+            flag: "https://flagcdn.com/w320/gb.png",
+            symbol: "👑",
+            audio: "Մեծ Բրիտանիա, մայրաքաղաք Լոնդոն"
+        },
+        {
+            name: "Նիդերլանդներ",
+            capital: "Ամստերդամ",
+            flag: "https://flagcdn.com/w320/nl.png",
+            symbol: "🌷",
+            audio: "Նիդերլանդներ, մայրաքաղաք Ամստերդամ"
+        },
+        {
+            name: "Բելգիա",
+            capital: "Բրյուսել",
+            flag: "https://flagcdn.com/w320/be.png",
+            symbol: "🍫",
+            audio: "Բելգիա, մայրաքաղաք Բրյուսել"
+        },
+        {
+            name: "Շվեյցարիա",
+            capital: "Բեռն",
+            flag: "https://flagcdn.com/w320/ch.png",
+            symbol: "⛰️",
+            audio: "Շվեյցարիա, մայրաքաղաք Բեռն"
+        },
+        {
+            name: "Ավստրիա",
+            capital: "Վիեննա",
+            flag: "https://flagcdn.com/w320/at.png",
+            symbol: "🎵",
+            audio: "Ավստրիա, մայրաքաղաք Վիեննա"
+        },
+        {
+            name: "Շվեդիա",
+            capital: "Ստոկհոլմ",
+            flag: "https://flagcdn.com/w320/se.png",
+            symbol: "🦌",
+            audio: "Շվեդիա, մայրաքաղաք Ստոկհոլմ"
+        },
+        {
+            name: "Նորվեգիա",
+            capital: "Օսլո",
+            flag: "https://flagcdn.com/w320/no.png",
+            symbol: "🐟",
+            audio: "Նորվեգիա, մայրաքաղաք Օսլո"
+        },
+        {
+            name: "Դանիա",
+            capital: "Կոպենհագեն",
+            flag: "https://flagcdn.com/w320/dk.png",
+            symbol: "🧜‍♀️",
+            audio: "Դանիա, մայրաքաղաք Կոպենհագեն"
+        },
+        {
+            name: "Ֆինլանդիա",
+            capital: "Հելսինկի",
+            flag: "https://flagcdn.com/w320/fi.png",
+            symbol: "🎿",
+            audio: "Ֆինլանդիա, մայրաքաղաք Հելսինկի"
+        },
+        {
+            name: "Լեհաստան",
+            capital: "Վարշավա",
+            flag: "https://flagcdn.com/w320/pl.png",
+            symbol: "🥟",
+            audio: "Լեհաստան, մայրաքաղաք Վարշավա"
+        },
+        {
+            name: "Չեխիա",
+            capital: "Պրահա",
+            flag: "https://flagcdn.com/w320/cz.png",
+            symbol: "🍺",
+            audio: "Չեխիա, մայրաքաղաք Պրահա"
+        },
+        {
+            name: "Հունգարիա",
+            capital: "Բուդապեշտ",
+            flag: "https://flagcdn.com/w320/hu.png",
+            symbol: "🌶️",
+            audio: "Հունգարիա, մայրաքաղաք Բուդապեշտ"
+        },
+        {
+            name: "Ռումինիա",
+            capital: "Բուխարեստ",
+            flag: "https://flagcdn.com/w320/ro.png",
+            symbol: "🏰",
+            audio: "Ռումինիա, մայրաքաղաք Բուխարեստ"
+        },
+        {
+            name: "Բուլղարիա",
+            capital: "Սոֆիա",
+            flag: "https://flagcdn.com/w320/bg.png",
+            symbol: "🌹",
+            audio: "Բուլղարիա, մայրաքաղաք Սոֆիա"
+        },
+        {
+            name: "Հունաստան",
+            capital: "Աթենք",
+            flag: "https://flagcdn.com/w320/gr.png",
+            symbol: "🏛️",
+            audio: "Հունաստան, մայրաքաղաք Աթենք"
+        },
+        {
+            name: "Թուրքիա",
+            capital: "Անկարա",
+            flag: "https://flagcdn.com/w320/tr.png",
+            symbol: "🌙",
+            audio: "Թուրքիա, մայրաքաղաք Անկարա"
+        },
+        {
+            name: "Ուկրաինա",
+            capital: "Կիև",
+            flag: "https://flagcdn.com/w320/ua.png",
+            symbol: "🌻",
+            audio: "Ուկրաինա, մայրաքաղաք Կիև"
+        },
+        {
+            name: "Բելառուս",
+            capital: "Մինսկ",
+            flag: "https://flagcdn.com/w320/by.png",
+            symbol: "🥔",
+            audio: "Բելառուս, մայրաքաղաք Մինսկ"
+        },
+        {
+            name: "Լիտվա",
+            capital: "Վիլնյուս",
+            flag: "https://flagcdn.com/w320/lt.png",
+            symbol: "🌾",
+            audio: "Լիտվա, մայրաքաղաք Վիլնյուս"
+        },
+        {
+            name: "Լատվիա",
+            capital: "Ռիգա",
+            flag: "https://flagcdn.com/w320/lv.png",
+            symbol: "🌲",
+            audio: "Լատվիա, մայրաքաղաք Ռիգա"
+        },
+        {
+            name: "Էստոնիա",
+            capital: "Տալլին",
+            flag: "https://flagcdn.com/w320/ee.png",
+            symbol: "🌲",
+            audio: "Էստոնիա, մայրաքաղաք Տալլին"
+        },
+        {
+            name: "Իռլանդիա",
+            capital: "Դուբլին",
+            flag: "https://flagcdn.com/w320/ie.png",
+            symbol: "🍀",
+            audio: "Իռլանդիա, մայրաքաղաք Դուբլին"
+        },
+        {
+            name: "Պորտուգալիա",
+            capital: "Լիսաբոն",
+            flag: "https://flagcdn.com/w320/pt.png",
+            symbol: "🐟",
+            audio: "Պորտուգալիա, մայրաքաղաք Լիսաբոն"
+        },
+        {
+            name: "Լյուքսեմբուրգ",
+            capital: "Լյուքսեմբուրգ",
+            flag: "https://flagcdn.com/w320/lu.png",
+            symbol: "🏰",
+            audio: "Լյուքսեմբուրգ, մայրաքաղաք Լյուքսեմբուրգ"
+        },
+        {
+            name: "Մալթա",
+            capital: "Վալետա",
+            flag: "https://flagcdn.com/w320/mt.png",
+            symbol: "⛪",
+            audio: "Մալթա, մայրաքաղաք Վալետա"
+        },
+        {
+            name: "Կիպրոս",
+            capital: "Նիկոսիա",
+            flag: "https://flagcdn.com/w320/cy.png",
+            symbol: "🌊",
+            audio: "Կիպրոս, մայրաքաղաք Նիկոսիա"
+        },
+        {
+            name: "Սլովակիա",
+            capital: "Բրատիսլավա",
+            flag: "https://flagcdn.com/w320/sk.png",
+            symbol: "🏔️",
+            audio: "Սլովակիա, մայրաքաղաք Բրատիսլավա"
+        },
+        {
+            name: "Սլովենիա",
+            capital: "Լյուբլյանա",
+            flag: "https://flagcdn.com/w320/si.png",
+            symbol: "🏔️",
+            audio: "Սլովենիա, մայրաքաղաք Լյուբլյանա"
+        },
+        {
+            name: "Խորվաթիա",
+            capital: "Զագրեբ",
+            flag: "https://flagcdn.com/w320/hr.png",
+            symbol: "🏖️",
+            audio: "Խորվաթիա, մայրաքաղաք Զագրեբ"
+        },
+        {
+            name: "Սերբիա",
+            capital: "Բելգրադ",
+            flag: "https://flagcdn.com/w320/rs.png",
+            symbol: "🏰",
+            audio: "Սերբիա, մայրաքաղաք Բելգրադ"
+        },
+        {
+            name: "Բոսնիա և Հերցեգովինա",
+            capital: "Սարաևո",
+            flag: "https://flagcdn.com/w320/ba.png",
+            symbol: "🏔️",
+            audio: "Բոսնիա և Հերցեգովինա, մայրաքաղաք Սարաևո"
+        },
+        {
+            name: "Չեռնոգորիա",
+            capital: "Պոդգորիցա",
+            flag: "https://flagcdn.com/w320/me.png",
+            symbol: "🏔️",
+            audio: "Չեռնոգորիա, մայրաքաղաք Պոդգորիցա"
+        },
+        {
+            name: "Ալբանիա",
+            capital: "Տիրանա",
+            flag: "https://flagcdn.com/w320/al.png",
+            symbol: "🦅",
+            audio: "Ալբանիա, մայրաքաղաք Տիրանա"
+        },
+        {
+            name: "Հյուսիսային Մակեդոնիա",
+            capital: "Սկոպիե",
+            flag: "https://flagcdn.com/w320/mk.png",
+            symbol: "☀️",
+            audio: "Հյուսիսային Մակեդոնիա, մայրաքաղաք Սկոպիե"
+        }
+    ],
+    asia: [
+        {
+            name: "Չինաստան",
+            capital: "Պեկին",
+            flag: "https://flagcdn.com/w320/cn.png",
+            symbol: "🐉",
+            audio: "Չինաստան, մայրաքաղաք Պեկին"
+        },
+        {
+            name: "Ճապոնիա",
+            capital: "Տոկիո",
+            flag: "https://flagcdn.com/w320/jp.png",
+            symbol: "🌸",
+            audio: "Ճապոնիա, մայրաքաղաք Տոկիո"
+        },
+        {
+            name: "Հնդկաստան",
+            capital: "Նյու Դելի",
+            flag: "https://flagcdn.com/w320/in.png",
+            symbol: "🐘",
+            audio: "Հնդկաստան, մայրաքաղաք Նյու Դելի"
+        },
+        {
+            name: "Հարավային Կորեա",
+            capital: "Սեուլ",
+            flag: "https://flagcdn.com/w320/kr.png",
+            symbol: "🥢",
+            audio: "Հարավային Կորեա, մայրաքաղաք Սեուլ"
+        },
+        {
+            name: "Թաիլանդ",
+            capital: "Բանգկոկ",
+            flag: "https://flagcdn.com/w320/th.png",
+            symbol: "🐘",
+            audio: "Թաիլանդ, մայրաքաղաք Բանգկոկ"
+        },
+        {
+            name: "Սինգապուր",
+            capital: "Սինգապուր",
+            flag: "https://flagcdn.com/w320/sg.png",
+            symbol: "🦁",
+            audio: "Սինգապուր, մայրաքաղաք Սինգապուր"
+        },
+        {
+            name: "Ինդոնեզիա",
+            capital: "Ջակարտա",
+            flag: "https://flagcdn.com/w320/id.png",
+            symbol: "🌴",
+            audio: "Ինդոնեզիա, մայրաքաղաք Ջակարտա"
+        },
+        {
+            name: "Մալայզիա",
+            capital: "Կուալա Լումպուր",
+            flag: "https://flagcdn.com/w320/my.png",
+            symbol: "🌴",
+            audio: "Մալայզիա, մայրաքաղաք Կուալա Լումպուր"
+        },
+        {
+            name: "Վիետնամ",
+            capital: "Հանոյ",
+            flag: "https://flagcdn.com/w320/vn.png",
+            symbol: "🍜",
+            audio: "Վիետնամ, մայրաքաղաք Հանոյ"
+        },
+        {
+            name: "Ֆիլիպիններ",
+            capital: "Մանիլա",
+            flag: "https://flagcdn.com/w320/ph.png",
+            symbol: "🌺",
+            audio: "Ֆիլիպիններ, մայրաքաղաք Մանիլա"
+        },
+        {
+            name: "Բանգլադեշ",
+            capital: "Դակա",
+            flag: "https://flagcdn.com/w320/bd.png",
+            symbol: "🌾",
+            audio: "Բանգլադեշ, մայրաքաղաք Դակա"
+        },
+        {
+            name: "Պակիստան",
+            capital: "Իսլամաբադ",
+            flag: "https://flagcdn.com/w320/pk.png",
+            symbol: "🌙",
+            audio: "Պակիստան, մայրաքաղաք Իսլամաբադ"
+        },
+        {
+            name: "Աֆղանստան",
+            capital: "Կաբուլ",
+            flag: "https://flagcdn.com/w320/af.png",
+            symbol: "🏔️",
+            audio: "Աֆղանստան, մայրաքաղաք Կաբուլ"
+        },
+        {
+            name: "Իրան",
+            capital: "Թեհրան",
+            flag: "https://flagcdn.com/w320/ir.png",
+            symbol: "🕌",
+            audio: "Իրան, մայրաքաղաք Թեհրան"
+        },
+        {
+            name: "Իրաք",
+            capital: "Բաղդադ",
+            flag: "https://flagcdn.com/w320/iq.png",
+            symbol: "🕌",
+            audio: "Իրաք, մայրաքաղաք Բաղդադ"
+        },
+        {
+            name: "Սաուդյան Արաբիա",
+            capital: "Ռիադ",
+            flag: "https://flagcdn.com/w320/sa.png",
+            symbol: "🕌",
+            audio: "Սաուդյան Արաբիա, մայրաքաղաք Ռիադ"
+        },
+        {
+            name: "Իսրայել",
+            capital: "Երուսաղեմ",
+            flag: "https://flagcdn.com/w320/il.png",
+            symbol: "✡️",
+            audio: "Իսրայել, մայրաքաղաք Երուսաղեմ"
+        },
+        {
+            name: "Լիբանան",
+            capital: "Բեյրութ",
+            flag: "https://flagcdn.com/w320/lb.png",
+            symbol: "🌲",
+            audio: "Լիբանան, մայրաքաղաք Բեյրութ"
+        },
+        {
+            name: "Հորդանան",
+            capital: "Ամման",
+            flag: "https://flagcdn.com/w320/jo.png",
+            symbol: "🏺",
+            audio: "Հորդանան, մայրաքաղաք Ամման"
+        },
+        {
+            name: "Սիրիա",
+            capital: "Դամասկոս",
+            flag: "https://flagcdn.com/w320/sy.png",
+            symbol: "🏺",
+            audio: "Սիրիա, մայրաքաղաք Դամասկոս"
+        },
+        {
+            name: "Ղազախստան",
+            capital: "Աստանա",
+            flag: "https://flagcdn.com/w320/kz.png",
+            symbol: "🐎",
+            audio: "Ղազախստան, մայրաքաղաք Աստանա"
+        },
+        {
+            name: "Ուզբեկստան",
+            capital: "Տաշքենդ",
+            flag: "https://flagcdn.com/w320/uz.png",
+            symbol: "🏺",
+            audio: "Ուզբեկստան, մայրաքաղաք Տաշքենդ"
+        },
+        {
+            name: "Ղրղզստան",
+            capital: "Բիշքեկ",
+            flag: "https://flagcdn.com/w320/kg.png",
+            symbol: "🏔️",
+            audio: "Ղրղզստան, մայրաքաղաք Բիշքեկ"
+        },
+        {
+            name: "Տաջիկստան",
+            capital: "Դուշանբե",
+            flag: "https://flagcdn.com/w320/tj.png",
+            symbol: "🏔️",
+            audio: "Տաջիկստան, մայրաքաղաք Դուշանբե"
+        },
+        {
+            name: "Տուրկմենստան",
+            capital: "Աշխաբադ",
+            flag: "https://flagcdn.com/w320/tm.png",
+            symbol: "🐎",
+            audio: "Տուրկմենստան, մայրաքաղաք Աշխաբադ"
+        },
+        {
+            name: "Մոնղոլիա",
+            capital: "Ուլան Բատոր",
+            flag: "https://flagcdn.com/w320/mn.png",
+            symbol: "🐎",
+            audio: "Մոնղոլիա, մայրաքաղաք Ուլան Բատոր"
+        },
+        {
+            name: "Մյանմա",
+            capital: "Նեյպիդո",
+            flag: "https://flagcdn.com/w320/mm.png",
+            symbol: "🏺",
+            audio: "Մյանմա, մայրաքաղաք Նեյպիդո"
+        },
+        {
+            name: "Կամբոջա",
+            capital: "Փնոմ Պեն",
+            flag: "https://flagcdn.com/w320/kh.png",
+            symbol: "🏛️",
+            audio: "Կամբոջա, մայրաքաղաք Փնոմ Պեն"
+        },
+        {
+            name: "Լաոս",
+            capital: "Վիենտյան",
+            flag: "https://flagcdn.com/w320/la.png",
+            symbol: "🐘",
+            audio: "Լաոս, մայրաքաղաք Վիենտյան"
+        },
+        {
+            name: "Բրունեյ",
+            capital: "Բանդար Սերի Բեգավան",
+            flag: "https://flagcdn.com/w320/bn.png",
+            symbol: "🛢️",
+            audio: "Բրունեյ, մայրաքաղաք Բանդար Սերի Բեգավան"
+        }
+    ],
+    africa: [
+        {
+            name: "Եգիպտոս",
+            capital: "Կահիրե",
+            flag: "https://flagcdn.com/w320/eg.png",
+            symbol: "🏺",
+            audio: "Եգիպտոս, մայրաքաղաք Կահիրե"
+        },
+        {
+            name: "Հարավային Աֆրիկա",
+            capital: "Քեյփթաուն",
+            flag: "https://flagcdn.com/w320/za.png",
+            symbol: "🦁",
+            audio: "Հարավային Աֆրիկա, մայրաքաղաք Քեյփթաուն"
+        },
+        {
+            name: "Նիգերիա",
+            capital: "Աբուջա",
+            flag: "https://flagcdn.com/w320/ng.png",
+            symbol: "🦁",
+            audio: "Նիգերիա, մայրաքաղաք Աբուջա"
+        },
+        {
+            name: "Քենիա",
+            capital: "Նայրոբի",
+            flag: "https://flagcdn.com/w320/ke.png",
+            symbol: "🦒",
+            audio: "Քենիա, մայրաքաղաք Նայրոբի"
+        },
+        {
+            name: "Մարոկկո",
+            capital: "Ռաբաթ",
+            flag: "https://flagcdn.com/w320/ma.png",
+            symbol: "🐪",
+            audio: "Մարոկկո, մայրաքաղաք Ռաբաթ"
+        },
+        {
+            name: "Ալժիր",
+            capital: "Ալժիր",
+            flag: "https://flagcdn.com/w320/dz.png",
+            symbol: "🐪",
+            audio: "Ալժիր, մայրաքաղաք Ալժիր"
+        },
+        {
+            name: "Լիբիա",
+            capital: "Տրիպոլի",
+            flag: "https://flagcdn.com/w320/ly.png",
+            symbol: "🐪",
+            audio: "Լիբիա, մայրաքաղաք Տրիպոլի"
+        },
+        {
+            name: "Թունիս",
+            capital: "Թունիս",
+            flag: "https://flagcdn.com/w320/tn.png",
+            symbol: "🌴",
+            audio: "Թունիս, մայրաքաղաք Թունիս"
+        },
+        {
+            name: "Եթովպիա",
+            capital: "Ադիս Աբեբա",
+            flag: "https://flagcdn.com/w320/et.png",
+            symbol: "☕",
+            audio: "Եթովպիա, մայրաքաղաք Ադիս Աբեբա"
+        },
+        {
+            name: "Գանա",
+            capital: "Ակրա",
+            flag: "https://flagcdn.com/w320/gh.png",
+            symbol: "🥇",
+            audio: "Գանա, մայրաքաղաք Ակրա"
+        },
+        {
+            name: "Սենեգալ",
+            capital: "Դակար",
+            flag: "https://flagcdn.com/w320/sn.png",
+            symbol: "🌾",
+            audio: "Սենեգալ, մայրաքաղաք Դակար"
+        },
+        {
+            name: "Կոտ դ'Իվուար",
+            capital: "Յամուսուկրո",
+            flag: "https://flagcdn.com/w320/ci.png",
+            symbol: "🍫",
+            audio: "Կոտ դ'Իվուար, մայրաքաղաք Յամուսուկրո"
+        },
+        {
+            name: "Կամերուն",
+            capital: "Յաունդե",
+            flag: "https://flagcdn.com/w320/cm.png",
+            symbol: "⚽",
+            audio: "Կամերուն, մայրաքաղաք Յաունդե"
+        },
+        {
+            name: "Կոնգո",
+            capital: "Կինշասա",
+            flag: "https://flagcdn.com/w320/cd.png",
+            symbol: "🦍",
+            audio: "Կոնգո, մայրաքաղաք Կինշասա"
+        },
+        {
+            name: "Ուգանդա",
+            capital: "Կամպալա",
+            flag: "https://flagcdn.com/w320/ug.png",
+            symbol: "🦍",
+            audio: "Ուգանդա, մայրաքաղաք Կամպալա"
+        },
+        {
+            name: "Տանզանիա",
+            capital: "Դոդոմա",
+            flag: "https://flagcdn.com/w320/tz.png",
+            symbol: "🦒",
+            audio: "Տանզանիա, մայրաքաղաք Դոդոմա"
+        },
+        {
+            name: "Զիմբաբվե",
+            capital: "Հարարե",
+            flag: "https://flagcdn.com/w320/zw.png",
+            symbol: "🦁",
+            audio: "Զիմբաբվե, մայրաքաղաք Հարարե"
+        },
+        {
+            name: "Բոտսվանա",
+            capital: "Գաբորոնե",
+            flag: "https://flagcdn.com/w320/bw.png",
+            symbol: "💎",
+            audio: "Բոտսվանա, մայրաքաղաք Գաբորոնե"
+        },
+        {
+            name: "Նամիբիա",
+            capital: "Վինդհուկ",
+            flag: "https://flagcdn.com/w320/na.png",
+            symbol: "🏜️",
+            audio: "Նամիբիա, մայրաքաղաք Վինդհուկ"
+        },
+        {
+            name: "Անգոլա",
+            capital: "Լուանդա",
+            flag: "https://flagcdn.com/w320/ao.png",
+            symbol: "🛢️",
+            audio: "Անգոլա, մայրաքաղաք Լուանդա"
+        },
+        {
+            name: "Մոզամբիկ",
+            capital: "Մապուտո",
+            flag: "https://flagcdn.com/w320/mz.png",
+            symbol: "🌊",
+            audio: "Մոզամբիկ, մայրաքաղաք Մապուտո"
+        },
+        {
+            name: "Մադագասկար",
+            capital: "Անտանանարիվո",
+            flag: "https://flagcdn.com/w320/mg.png",
+            symbol: "🦎",
+            audio: "Մադագասկար, մայրաքաղաք Անտանանարիվո"
+        },
+        {
+            name: "Մավրիկիոս",
+            capital: "Պորտ Լուի",
+            flag: "https://flagcdn.com/w320/mu.png",
+            symbol: "🌺",
+            audio: "Մավրիկիոս, մայրաքաղաք Պորտ Լուի"
+        },
+        {
+            name: "Սեյշելներ",
+            capital: "Վիկտորիա",
+            flag: "https://flagcdn.com/w320/sc.png",
+            symbol: "🌺",
+            audio: "Սեյշելներ, մայրաքաղաք Վիկտորիա"
+        }
+    ],
+    americas: [
+        {
+            name: "ԱՄՆ",
+            capital: "Վաշինգտոն",
+            flag: "https://flagcdn.com/w320/us.png",
+            symbol: "🦅",
+            audio: "Ամերիկայի Միացյալ Նահանգներ, մայրաքաղաք Վաշինգտոն"
+        },
+        {
+            name: "Կանադա",
+            capital: "Օտտավա",
+            flag: "https://flagcdn.com/w320/ca.png",
+            symbol: "🍁",
+            audio: "Կանադա, մայրաքաղաք Օտտավա"
+        },
+        {
+            name: "Բրազիլիա",
+            capital: "Բրազիլիա",
+            flag: "https://flagcdn.com/w320/br.png",
+            symbol: "🌴",
+            audio: "Բրազիլիա, մայրաքաղաք Բրազիլիա"
+        },
+        {
+            name: "Արգենտինա",
+            capital: "Բուենոս Այրես",
+            flag: "https://flagcdn.com/w320/ar.png",
+            symbol: "🥩",
+            audio: "Արգենտինա, մայրաքաղաք Բուենոս Այրես"
+        },
+        {
+            name: "Մեքսիկա",
+            capital: "Մեխիկո",
+            flag: "https://flagcdn.com/w320/mx.png",
+            symbol: "🌶️",
+            audio: "Մեքսիկա, մայրաքաղաք Մեխիկո"
+        },
+        {
+            name: "Չիլի",
+            capital: "Սանտյագո",
+            flag: "https://flagcdn.com/w320/cl.png",
+            symbol: "🏔️",
+            audio: "Չիլի, մայրաքաղաք Սանտյագո"
+        },
+        {
+            name: "Պերու",
+            capital: "Լիմա",
+            flag: "https://flagcdn.com/w320/pe.png",
+            symbol: "🏛️",
+            audio: "Պերու, մայրաքաղաք Լիմա"
+        },
+        {
+            name: "Կոլումբիա",
+            capital: "Բոգոտա",
+            flag: "https://flagcdn.com/w320/co.png",
+            symbol: "☕",
+            audio: "Կոլումբիա, մայրաքաղաք Բոգոտա"
+        },
+        {
+            name: "Վենեսուելա",
+            capital: "Կարակաս",
+            flag: "https://flagcdn.com/w320/ve.png",
+            symbol: "🛢️",
+            audio: "Վենեսուելա, մայրաքաղաք Կարակաս"
+        },
+        {
+            name: "Էկվադոր",
+            capital: "Քիտո",
+            flag: "https://flagcdn.com/w320/ec.png",
+            symbol: "🌋",
+            audio: "Էկվադոր, մայրաքաղաք Քիտո"
+        },
+        {
+            name: "Բոլիվիա",
+            capital: "Սուկրե",
+            flag: "https://flagcdn.com/w320/bo.png",
+            symbol: "🏔️",
+            audio: "Բոլիվիա, մայրաքաղաք Սուկրե"
+        },
+        {
+            name: "Պարագվայ",
+            capital: "Ասունսիոն",
+            flag: "https://flagcdn.com/w320/py.png",
+            symbol: "🌾",
+            audio: "Պարագվայ, մայրաքաղաք Ասունսիոն"
+        },
+        {
+            name: "Ուրուգվայ",
+            capital: "Մոնտեվիդեո",
+            flag: "https://flagcdn.com/w320/uy.png",
+            symbol: "🥩",
+            audio: "Ուրուգվայ, մայրաքաղաք Մոնտեվիդեո"
+        },
+        {
+            name: "Գայանա",
+            capital: "Ջորջթաուն",
+            flag: "https://flagcdn.com/w320/gy.png",
+            symbol: "🌴",
+            audio: "Գայանա, մայրաքաղաք Ջորջթաուն"
+        },
+        {
+            name: "Սուրինամ",
+            capital: "Պարամարիբո",
+            flag: "https://flagcdn.com/w320/sr.png",
+            symbol: "🌴",
+            audio: "Սուրինամ, մայրաքաղաք Պարամարիբո"
+        },
+        {
+            name: "Կուբա",
+            capital: "Հավանա",
+            flag: "https://flagcdn.com/w320/cu.png",
+            symbol: "🚬",
+            audio: "Կուբա, մայրաքաղաք Հավանա"
+        },
+        {
+            name: "Դոմինիկյան Հանրապետություն",
+            capital: "Սանտո Դոմինգո",
+            flag: "https://flagcdn.com/w320/do.png",
+            symbol: "🌴",
+            audio: "Դոմինիկյան Հանրապետություն, մայրաքաղաք Սանտո Դոմինգո"
+        },
+        {
+            name: "Հայիթի",
+            capital: "Պորտ-օ-Պրենս",
+            flag: "https://flagcdn.com/w320/ht.png",
+            symbol: "🌴",
+            audio: "Հայիթի, մայրաքաղաք Պորտ-օ-Պրենս"
+        },
+        {
+            name: "Ճամայկա",
+            capital: "Կինգստոն",
+            flag: "https://flagcdn.com/w320/jm.png",
+            symbol: "🎵",
+            audio: "Ճամայկա, մայրաքաղաք Կինգստոն"
+        },
+        {
+            name: "Բարբադոս",
+            capital: "Բրիջթաուն",
+            flag: "https://flagcdn.com/w320/bb.png",
+            symbol: "🌊",
+            audio: "Բարբադոս, մայրաքաղաք Բրիջթաուն"
+        },
+        {
+            name: "Տրինիդադ և Տոբագո",
+            capital: "Պորտ օֆ Սփեյն",
+            flag: "https://flagcdn.com/w320/tt.png",
+            symbol: "🛢️",
+            audio: "Տրինիդադ և Տոբագո, մայրաքաղաք Պորտ օֆ Սփեյն"
+        },
+        {
+            name: "Գվատեմալա",
+            capital: "Գվատեմալա",
+            flag: "https://flagcdn.com/w320/gt.png",
+            symbol: "🌶️",
+            audio: "Գվատեմալա, մայրաքաղաք Գվատեմալա"
+        },
+        {
+            name: "Հոնդուրաս",
+            capital: "Տեգուսիգալպա",
+            flag: "https://flagcdn.com/w320/hn.png",
+            symbol: "🌴",
+            audio: "Հոնդուրաս, մայրաքաղաք Տեգուսիգալպա"
+        },
+        {
+            name: "Նիկարագուա",
+            capital: "Մանագուա",
+            flag: "https://flagcdn.com/w320/ni.png",
+            symbol: "🌋",
+            audio: "Նիկարագուա, մայրաքաղաք Մանագուա"
+        },
+        {
+            name: "Կոստա Ռիկա",
+            capital: "Սան Խոսե",
+            flag: "https://flagcdn.com/w320/cr.png",
+            symbol: "🌴",
+            audio: "Կոստա Ռիկա, մայրաքաղաք Սան Խոսե"
+        },
+        {
+            name: "Պանամա",
+            capital: "Պանամա",
+            flag: "https://flagcdn.com/w320/pa.png",
+            symbol: "🚢",
+            audio: "Պանամա, մայրաքաղաք Պանամա"
+        },
+        {
+            name: "Բելիզ",
+            capital: "Բելմոպան",
+            flag: "https://flagcdn.com/w320/bz.png",
+            symbol: "🌴",
+            audio: "Բելիզ, մայրաքաղաք Բելմոպան"
+        }
+    ],
+    oceania: [
+        {
+            name: "Ավստրալիա",
+            capital: "Կանբերա",
+            flag: "https://flagcdn.com/w320/au.png",
+            symbol: "🦘",
+            audio: "Ավստրալիա, մայրաքաղաք Կանբերա"
+        },
+        {
+            name: "Նոր Զելանդիա",
+            capital: "Վելինգտոն",
+            flag: "https://flagcdn.com/w320/nz.png",
+            symbol: "🥝",
+            audio: "Նոր Զելանդիա, մայրաքաղաք Վելինգտոն"
+        },
+        {
+            name: "Ֆիջի",
+            capital: "Սուվա",
+            flag: "https://flagcdn.com/w320/fj.png",
+            symbol: "🌺",
+            audio: "Ֆիջի, մայրաքաղաք Սուվա"
+        },
+        {
+            name: "Պապուա Նոր Գվինեա",
+            capital: "Պորտ Մորսբի",
+            flag: "https://flagcdn.com/w320/pg.png",
+            symbol: "🦜",
+            audio: "Պապուա Նոր Գվինեա, մայրաքաղաք Պորտ Մորսբի"
+        },
+        {
+            name: "Սողոմոնյան Կղզիներ",
+            capital: "Հոնիարա",
+            flag: "https://flagcdn.com/w320/sb.png",
+            symbol: "🌊",
+            audio: "Սողոմոնյան Կղզիներ, մայրաքաղաք Հոնիարա"
+        },
+        {
+            name: "Վանուատու",
+            capital: "Պորտ Վիլա",
+            flag: "https://flagcdn.com/w320/vu.png",
+            symbol: "🌋",
+            audio: "Վանուատու, մայրաքաղաք Պորտ Վիլա"
+        },
+        {
+            name: "Նոր Կալեդոնիա",
+            capital: "Նումեա",
+            flag: "https://flagcdn.com/w320/nc.png",
+            symbol: "🌺",
+            audio: "Նոր Կալեդոնիա, մայրաքաղաք Նումեա"
+        },
+        {
+            name: "Ֆրանսիական Պոլինեզիա",
+            capital: "Պապեետե",
+            flag: "https://flagcdn.com/w320/pf.png",
+            symbol: "🌺",
+            audio: "Ֆրանսիական Պոլինեզիա, մայրաքաղաք Պապեետե"
+        },
+        {
+            name: "Սամոա",
+            capital: "Ապիա",
+            flag: "https://flagcdn.com/w320/ws.png",
+            symbol: "🌺",
+            audio: "Սամոա, մայրաքաղաք Ապիա"
+        },
+        {
+            name: "Տոնգա",
+            capital: "Նուկուալոֆա",
+            flag: "https://flagcdn.com/w320/to.png",
+            symbol: "🌺",
+            audio: "Տոնգա, մայրաքաղաք Նուկուալոֆա"
+        },
+        {
+            name: "Միկրոնեզիա",
+            capital: "Պալիկիր",
+            flag: "https://flagcdn.com/w320/fm.png",
+            symbol: "🌊",
+            audio: "Միկրոնեզիա, մայրաքաղաք Պալիկիր"
+        },
+        {
+            name: "Մարշալյան Կղզիներ",
+            capital: "Մաջուրո",
+            flag: "https://flagcdn.com/w320/mh.png",
+            symbol: "🌊",
+            audio: "Մարշալյան Կղզիներ, մայրաքաղաք Մաջուրո"
+        },
+        {
+            name: "Պալաու",
+            capital: "Նգերուլմուդ",
+            flag: "https://flagcdn.com/w320/pw.png",
+            symbol: "🌊",
+            audio: "Պալաու, մայրաքաղաք Նգերուլմուդ"
+        },
+        {
+            name: "Կիրիբատի",
+            capital: "Տարավա",
+            flag: "https://flagcdn.com/w320/ki.png",
+            symbol: "🌊",
+            audio: "Կիրիբատի, մայրաքաղաք Տարավա"
+        },
+        {
+            name: "Նաուրու",
+            capital: "Յարեն",
+            flag: "https://flagcdn.com/w320/nr.png",
+            symbol: "🦜",
+            audio: "Նաուրու, մայրաքաղաք Յարեն"
+        },
+        {
+            name: "Տուվալու",
+            capital: "Ֆունաֆուտի",
+            flag: "https://flagcdn.com/w320/tv.png",
+            symbol: "🌊",
+            audio: "Տուվալու, մայրաքաղաք Ֆունաֆուտի"
+        }
+    ]
+};
+
+// Game State
+let currentContinent = '';
+let currentTest = null;
+let testScore = 0;
+let currentQuestion = 0;
+let soundEnabled = true;
+let volume = 0.5;
+
+// DOM Elements
+const audioPlayer = document.getElementById('audioPlayer');
+const soundBtn = document.getElementById('soundBtn');
+const volumeSlider = document.getElementById('volumeSlider');
+
+// Initialize the app
+document.addEventListener('DOMContentLoaded', function() {
+    initializeApp();
+    setupEventListeners();
+});
+
+function initializeApp() {
+    // Set initial volume
+    audioPlayer.volume = volume;
+    
+    // Show main menu
+    showMainMenu();
+}
+
+function setupEventListeners() {
+    // Sound toggle
+    soundBtn.addEventListener('click', toggleSound);
+    
+    // Volume control
+    volumeSlider.addEventListener('input', function(e) {
+        volume = e.target.value / 100;
+        audioPlayer.volume = volume;
+    });
+}
+
+// Navigation Functions
+function showMainMenu() {
+    hideAllScreens();
+    document.getElementById('mainMenu').classList.remove('hidden');
+}
+
+function showContinents() {
+    hideAllScreens();
+    document.getElementById('continentsMenu').classList.remove('hidden');
+}
+
+function showCountries(continent) {
+    currentContinent = continent;
+    hideAllScreens();
+    
+    const countriesScreen = document.getElementById('countriesGrid');
+    const continentTitle = document.getElementById('continentTitle');
+    const countriesContainer = document.getElementById('countriesContainer');
+    
+    // Set continent title
+    const continentNames = {
+        'europe': 'Եվրոպա',
+        'asia': 'Ասիա',
+        'africa': 'Աֆրիկա',
+        'americas': 'Ամերիկա',
+        'oceania': 'Օվկիանիա'
+    };
+    
+    continentTitle.textContent = continentNames[continent];
+    
+    // Clear and populate countries
+    countriesContainer.innerHTML = '';
+    
+    countriesData[continent].forEach(country => {
+        const countryCard = createCountryCard(country);
+        countriesContainer.appendChild(countryCard);
+    });
+    
+    countriesScreen.classList.remove('hidden');
+}
+
+function createCountryCard(country) {
+    const card = document.createElement('div');
+    card.className = 'country-card';
+    card.onclick = () => showCountryModal(country);
+    
+    card.innerHTML = `
+        <img src="${country.flag}" alt="${country.name}" class="country-flag">
+        <div class="country-name">${country.name}</div>
+    `;
+    
+    return card;
+}
+
+function showCountryModal(country) {
+    const modal = document.getElementById('countryModal');
+    const countryName = document.getElementById('countryName');
+    const countryFlag = document.getElementById('countryFlag');
+    const countryCapital = document.getElementById('countryCapital');
+    const countrySymbol = document.getElementById('countrySymbol');
+    
+    countryName.textContent = country.name;
+    countryFlag.src = country.flag;
+    countryFlag.alt = country.name;
+    countryCapital.textContent = country.capital;
+    countrySymbol.textContent = country.symbol;
+    
+    modal.classList.remove('hidden');
+    
+    // Play audio automatically
+    playCountryAudio(country);
+}
+
+function closeModal() {
+    document.getElementById('countryModal').classList.add('hidden');
+}
+
+function playCountryAudio(country = null) {
+    if (!soundEnabled) return;
+    
+    if (country) {
+        // Use text-to-speech for the country
+        speakText(country.audio);
+    } else {
+        // Get current country from modal
+        const countryName = document.getElementById('countryName').textContent;
+        const countryCapital = document.getElementById('countryCapital').textContent;
+        const text = `${countryName}, մայրաքաղաք ${countryCapital}`;
+        speakText(text);
+    }
+}
+
+function speakText(text) {
+    if (!soundEnabled) return;
+    
+    // Stop any current speech
+    speechSynthesis.cancel();
+    
+    // Use Web Speech API for Armenian text
+    if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'hy-AM'; // Armenian
+        utterance.volume = volume;
+        utterance.rate = 0.7; // Slower for children
+        utterance.pitch = 1.1; // Higher pitch for children
+        
+        // Wait for voices to load
+        const speak = () => {
+            const voices = speechSynthesis.getVoices();
+            const armenianVoice = voices.find(voice => 
+                voice.lang.startsWith('hy') || 
+                voice.name.includes('Armenian') ||
+                voice.name.includes('armenian') ||
+                voice.name.includes('Armenian')
+            );
+            
+            if (armenianVoice) {
+                utterance.voice = armenianVoice;
+            }
+            
+            speechSynthesis.speak(utterance);
+        };
+        
+        // If voices are already loaded, speak immediately
+        if (speechSynthesis.getVoices().length > 0) {
+            speak();
+        } else {
+            // Wait for voices to load
+            speechSynthesis.onvoiceschanged = speak;
+        }
+    }
+}
+
+// Test Functions
+function startTest() {
+    hideAllScreens();
+    
+    // Create test with random countries from all continents
+    const allCountries = Object.values(countriesData).flat();
+    const testCountries = getRandomCountries(allCountries, 10);
+    
+    currentTest = {
+        countries: testCountries,
+        currentQuestion: 0,
+        score: 0,
+        answers: []
+    };
+    
+    showTestQuestion();
+    document.getElementById('testScreen').classList.remove('hidden');
+}
+
+function getRandomCountries(countries, count) {
+    const shuffled = [...countries].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+}
+
+function showTestQuestion() {
+    const test = currentTest;
+    const question = test.countries[test.currentQuestion];
+    const allCountries = Object.values(countriesData).flat();
+    
+    // Update progress
+    const progress = ((test.currentQuestion + 1) / test.countries.length) * 100;
+    document.getElementById('progressFill').style.width = `${progress}%`;
+    document.getElementById('progressText').textContent = `${test.currentQuestion + 1}/${test.countries.length}`;
+    
+    // Set question
+    document.getElementById('testQuestion').textContent = 'Ո՞ր երկրի դրոշն է սա:';
+    document.getElementById('testFlag').src = question.flag;
+    document.getElementById('testFlag').alt = question.name;
+    
+    // Generate options (correct answer + 3 random wrong answers)
+    const wrongAnswers = allCountries
+        .filter(c => c.name !== question.name)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3);
+    
+    const options = [question, ...wrongAnswers].sort(() => 0.5 - Math.random());
+    
+    const optionsContainer = document.getElementById('testOptions');
+    optionsContainer.innerHTML = '';
+    
+    options.forEach((option, index) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.className = 'test-option';
+        optionBtn.innerHTML = `${option.symbol} ${option.name}`;
+        optionBtn.onclick = () => selectAnswer(option, optionBtn);
+        optionsContainer.appendChild(optionBtn);
+    });
+    
+    // Hide feedback
+    document.getElementById('testFeedback').classList.add('hidden');
+}
+
+function selectAnswer(selectedCountry, buttonElement) {
+    const test = currentTest;
+    const correctCountry = test.countries[test.currentQuestion];
+    const isCorrect = selectedCountry.name === correctCountry.name;
+    
+    // Disable all options
+    const options = document.querySelectorAll('.test-option');
+    options.forEach(option => {
+        option.disabled = true;
+        option.onclick = null;
+    });
+    
+    // Highlight correct/incorrect answers
+    options.forEach(option => {
+        const countryName = option.textContent.replace(/^[^\s]+\s/, ''); // Remove emoji and space
+        if (countryName === correctCountry.name) {
+            option.classList.add('correct');
+        } else if (countryName === selectedCountry.name && !isCorrect) {
+            option.classList.add('incorrect');
+        }
+    });
+    
+    // Update score
+    if (isCorrect) {
+        test.score++;
+    }
+    
+    // Show feedback
+    const feedback = document.getElementById('testFeedback');
+    const feedbackText = document.getElementById('feedbackText');
+    
+    if (isCorrect) {
+        feedback.classList.add('correct');
+        feedback.classList.remove('incorrect');
+        feedbackText.textContent = `Ճիշտ է! 🎉 ${correctCountry.name} - ${correctCountry.capital}`;
+    } else {
+        feedback.classList.add('incorrect');
+        feedback.classList.remove('correct');
+        feedbackText.textContent = `Սխալ է 😔 Ճիշտ պատասխանը՝ ${correctCountry.name} - ${correctCountry.capital}`;
+    }
+    
+    feedback.classList.remove('hidden');
+    
+    // Play audio feedback
+    if (soundEnabled) {
+        const audioText = isCorrect ? 'Ճիշտ է!' : 'Սխալ է';
+        speakText(audioText);
+    }
+}
+
+function nextQuestion() {
+    const test = currentTest;
+    test.currentQuestion++;
+    
+    if (test.currentQuestion < test.countries.length) {
+        showTestQuestion();
+    } else {
+        showTestResults();
+    }
+}
+
+function showTestResults() {
+    const test = currentTest;
+    const percentage = Math.round((test.score / test.countries.length) * 100);
+    
+    let message = '';
+    if (percentage >= 90) {
+        message = `Գերազանց! 🏆 Դուք ստացել եք ${test.score}/${test.countries.length} (${percentage}%)`;
+    } else if (percentage >= 70) {
+        message = `Լավ! 👍 Դուք ստացել եք ${test.score}/${test.countries.length} (${percentage}%)`;
+    } else if (percentage >= 50) {
+        message = `Բավարար! 😊 Դուք ստացել եք ${test.score}/${test.countries.length} (${percentage}%)`;
+    } else {
+        message = `Փորձեք նորից! 💪 Դուք ստացել եք ${test.score}/${test.countries.length} (${percentage}%)`;
+    }
+    
+    const feedback = document.getElementById('testFeedback');
+    const feedbackText = document.getElementById('feedbackText');
+    const nextBtn = document.querySelector('.next-btn');
+    
+    feedback.classList.add('correct');
+    feedback.classList.remove('incorrect');
+    feedbackText.textContent = message;
+    nextBtn.textContent = 'Նոր տեստ';
+    nextBtn.onclick = startTest;
+    
+    feedback.classList.remove('hidden');
+    
+    // Play audio feedback
+    if (soundEnabled) {
+        speakText(message);
+    }
+}
+
+function showSettings() {
+    hideAllScreens();
+    document.getElementById('settingsScreen').classList.remove('hidden');
+}
+
+// Utility Functions
+function hideAllScreens() {
+    const screens = [
+        'mainMenu',
+        'continentsMenu',
+        'countriesGrid',
+        'testScreen',
+        'settingsScreen'
+    ];
+    
+    screens.forEach(screenId => {
+        document.getElementById(screenId).classList.add('hidden');
+    });
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    
+    if (soundEnabled) {
+        speakText('Ձայնը միացված է');
+    }
+}
+
+// Load voices when available
+if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = function() {
+        // Voices are loaded
+    };
+}
