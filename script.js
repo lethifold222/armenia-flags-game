@@ -978,10 +978,12 @@ let testScore = 0;
 let currentQuestion = 0;
 let soundEnabled = true;
 let volume = 0.5;
+let currentLanguage = 'armenian'; // 'armenian', 'russian', 'english'
 
 // DOM Elements
 const audioPlayer = document.getElementById('audioPlayer');
 const soundBtn = document.getElementById('soundBtn');
+const languageBtn = document.getElementById('languageBtn');
 const volumeSlider = document.getElementById('volumeSlider');
 
 // Initialize the app
@@ -1001,6 +1003,9 @@ function initializeApp() {
 function setupEventListeners() {
     // Sound toggle
     soundBtn.addEventListener('click', toggleSound);
+    
+    // Language toggle
+    languageBtn.addEventListener('click', toggleLanguage);
     
     // Volume control
     volumeSlider.addEventListener('input', function(e) {
@@ -1096,9 +1101,52 @@ function playCountryAudio(country = null) {
         // Get current country from modal
         const countryName = document.getElementById('countryName').textContent;
         const countryCapital = document.getElementById('countryCapital').textContent;
-        const text = `${countryName}, մայրաքաղաք ${countryCapital}`;
+        
+        // Create text based on current language
+        let text;
+        if (currentLanguage === 'armenian') {
+            text = `${countryName}, մայրաքաղաք ${countryCapital}`;
+        } else if (currentLanguage === 'russian') {
+            const russianName = convertToRussian(countryName);
+            const russianCapital = convertToRussian(countryCapital);
+            text = `${russianName}, столица ${russianCapital}`;
+        } else if (currentLanguage === 'english') {
+            const englishName = convertToEnglish(countryName);
+            const englishCapital = convertToEnglish(countryCapital);
+            text = `${englishName}, capital ${englishCapital}`;
+        }
+        
         speakText(text);
     }
+    
+    // Add visual feedback for audio
+    showAudioFeedback();
+}
+
+function showAudioFeedback() {
+    // Create a visual indicator that audio is playing
+    const audioIndicator = document.createElement('div');
+    audioIndicator.className = 'audio-indicator';
+    audioIndicator.innerHTML = '🔊';
+    audioIndicator.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 3rem;
+        z-index: 9999;
+        animation: audioPulse 0.5s ease-in-out;
+        pointer-events: none;
+    `;
+    
+    document.body.appendChild(audioIndicator);
+    
+    // Remove after animation
+    setTimeout(() => {
+        if (audioIndicator.parentNode) {
+            audioIndicator.parentNode.removeChild(audioIndicator);
+        }
+    }, 1000);
 }
 
 function speakText(text) {
@@ -1107,26 +1155,58 @@ function speakText(text) {
     // Stop any current speech
     speechSynthesis.cancel();
     
-    // Use Web Speech API for Armenian text
+    // Convert text based on current language
+    let textToSpeak = text;
+    let targetLang = 'en-US';
+    
+    if (currentLanguage === 'armenian') {
+        // For Armenian text, convert to English for better pronunciation
+        if (text.includes('Հայ') || text.includes('Ռուս') || text.includes('Գերման') || 
+            text.includes('Ֆրանս') || text.includes('Իտալ') || text.includes('Իսպան') ||
+            text.includes('մայրաքաղաք') || text.includes('Երևան') || text.includes('Մոսկվա')) {
+            textToSpeak = createSimplifiedText(text);
+        } else {
+            textToSpeak = text;
+        }
+        targetLang = 'en-US';
+    } else if (currentLanguage === 'russian') {
+        // Convert to Russian
+        textToSpeak = convertToRussian(text);
+        targetLang = 'ru-RU';
+    } else if (currentLanguage === 'english') {
+        // Convert to English
+        textToSpeak = convertToEnglish(text);
+        targetLang = 'en-US';
+    }
+    
+    // Use Web Speech API
     if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'hy-AM'; // Armenian
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = targetLang;
         utterance.volume = volume;
-        utterance.rate = 0.7; // Slower for children
-        utterance.pitch = 1.1; // Higher pitch for children
+        utterance.rate = 0.6; // Slower for children
+        utterance.pitch = 1.2; // Higher pitch for children
         
         // Wait for voices to load
         const speak = () => {
             const voices = speechSynthesis.getVoices();
-            const armenianVoice = voices.find(voice => 
-                voice.lang.startsWith('hy') || 
-                voice.name.includes('Armenian') ||
-                voice.name.includes('armenian') ||
-                voice.name.includes('Armenian')
+            
+            // Try to find a good voice for the target language
+            let targetVoice = voices.find(voice => 
+                voice.lang.startsWith(targetLang.split('-')[0]) &&
+                (voice.name.toLowerCase().includes('female') || 
+                 voice.name.toLowerCase().includes('woman') ||
+                 voice.name.toLowerCase().includes('samantha') ||
+                 voice.name.toLowerCase().includes('karen') ||
+                 voice.name.toLowerCase().includes('anna'))
             );
             
-            if (armenianVoice) {
-                utterance.voice = armenianVoice;
+            if (!targetVoice) {
+                targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
+            }
+            
+            if (targetVoice) {
+                utterance.voice = targetVoice;
             }
             
             speechSynthesis.speak(utterance);
@@ -1140,6 +1220,291 @@ function speakText(text) {
             speechSynthesis.onvoiceschanged = speak;
         }
     }
+}
+
+function createSimplifiedText(armenianText) {
+    // Create a simplified English version for better pronunciation
+    const countryMappings = {
+        'Հայաստան': 'Armenia',
+        'Ռուսաստան': 'Russia', 
+        'Գերմանիա': 'Germany',
+        'Ֆրանսիա': 'France',
+        'Իտալիա': 'Italy',
+        'Իսպանիա': 'Spain',
+        'Մեծ Բրիտանիա': 'United Kingdom',
+        'Նիդերլանդներ': 'Netherlands',
+        'Բելգիա': 'Belgium',
+        'Շվեյցարիա': 'Switzerland',
+        'Ավստրիա': 'Austria',
+        'Շվեդիա': 'Sweden',
+        'Նորվեգիա': 'Norway',
+        'Դանիա': 'Denmark',
+        'Ֆինլանդիա': 'Finland',
+        'Լեհաստան': 'Poland',
+        'Չեխիա': 'Czech Republic',
+        'Հունգարիա': 'Hungary',
+        'Ռումինիա': 'Romania',
+        'Բուլղարիա': 'Bulgaria',
+        'Հունաստան': 'Greece',
+        'Թուրքիա': 'Turkey',
+        'Ուկրաինա': 'Ukraine',
+        'Բելառուս': 'Belarus',
+        'Լիտվա': 'Lithuania',
+        'Լատվիա': 'Latvia',
+        'Էստոնիա': 'Estonia',
+        'Իռլանդիա': 'Ireland',
+        'Պորտուգալիա': 'Portugal',
+        'Լյուքսեմբուրգ': 'Luxembourg',
+        'Մալթա': 'Malta',
+        'Կիպրոս': 'Cyprus',
+        'Սլովակիա': 'Slovakia',
+        'Սլովենիա': 'Slovenia',
+        'Խորվաթիա': 'Croatia',
+        'Սերբիա': 'Serbia',
+        'Բոսնիա և Հերցեգովինա': 'Bosnia and Herzegovina',
+        'Չեռնոգորիա': 'Montenegro',
+        'Ալբանիա': 'Albania',
+        'Հյուսիսային Մակեդոնիա': 'North Macedonia',
+        'մայրաքաղաք': 'capital',
+        'Երևան': 'Yerevan',
+        'Մոսկվա': 'Moscow',
+        'Բեռլին': 'Berlin',
+        'Փարիզ': 'Paris',
+        'Հռոմ': 'Rome',
+        'Մադրիդ': 'Madrid',
+        'Լոնդոն': 'London',
+        'Ամստերդամ': 'Amsterdam',
+        'Բրյուսել': 'Brussels',
+        'Բեռն': 'Bern',
+        'Վիեննա': 'Vienna',
+        'Ստոկհոլմ': 'Stockholm',
+        'Օսլո': 'Oslo',
+        'Կոպենհագեն': 'Copenhagen',
+        'Հելսինկի': 'Helsinki',
+        'Վարշավա': 'Warsaw',
+        'Պրահա': 'Prague',
+        'Բուդապեշտ': 'Budapest',
+        'Բուխարեստ': 'Bucharest',
+        'Սոֆիա': 'Sofia',
+        'Աթենք': 'Athens',
+        'Անկարա': 'Ankara',
+        'Կիև': 'Kyiv',
+        'Մինսկ': 'Minsk',
+        'Վիլնյուս': 'Vilnius',
+        'Ռիգա': 'Riga',
+        'Տալլին': 'Tallinn',
+        'Դուբլին': 'Dublin',
+        'Լիսաբոն': 'Lisbon',
+        'Վալետա': 'Valletta',
+        'Նիկոսիա': 'Nicosia',
+        'Բրատիսլավա': 'Bratislava',
+        'Լյուբլյանա': 'Ljubljana',
+        'Զագրեբ': 'Zagreb',
+        'Բելգրադ': 'Belgrade',
+        'Սարաևո': 'Sarajevo',
+        'Պոդգորիցա': 'Podgorica',
+        'Տիրանա': 'Tirana',
+        'Սկոպիե': 'Skopje'
+    };
+    
+    let simplifiedText = armenianText;
+    
+    // Replace Armenian words with English equivalents
+    for (const [armenian, english] of Object.entries(countryMappings)) {
+        simplifiedText = simplifiedText.replace(new RegExp(armenian, 'g'), english);
+    }
+    
+    return simplifiedText;
+}
+
+function convertToRussian(text) {
+    // Convert Armenian text to Russian
+    const russianMappings = {
+        'Հայաստան': 'Армения',
+        'Ռուսաստան': 'Россия',
+        'Գերմանիա': 'Германия',
+        'Ֆրանսիա': 'Франция',
+        'Իտալիա': 'Италия',
+        'Իսպանիա': 'Испания',
+        'Մեծ Բրիտանիա': 'Великобритания',
+        'Նիդերլանդներ': 'Нидерланды',
+        'Բելգիա': 'Бельгия',
+        'Շվեյցարիա': 'Швейцария',
+        'Ավստրիա': 'Австрия',
+        'Շվեդիա': 'Швеция',
+        'Նորվեգիա': 'Норвегия',
+        'Դանիա': 'Дания',
+        'Ֆինլանդիա': 'Финляндия',
+        'Լեհաստան': 'Польша',
+        'Չեխիա': 'Чехия',
+        'Հունգարիա': 'Венгрия',
+        'Ռումինիա': 'Румыния',
+        'Բուլղարիա': 'Болгария',
+        'Հունաստան': 'Греция',
+        'Թուրքիա': 'Турция',
+        'Ուկրաինա': 'Украина',
+        'Բելառուս': 'Беларусь',
+        'Լիտվա': 'Литва',
+        'Լատվիա': 'Латвия',
+        'Էստոնիա': 'Эстония',
+        'Իռլանդիա': 'Ирландия',
+        'Պորտուգալիա': 'Португалия',
+        'Լյուքսեմբուրգ': 'Люксембург',
+        'Մալթա': 'Мальта',
+        'Կիպրոս': 'Кипр',
+        'Սլովակիա': 'Словакия',
+        'Սլովենիա': 'Словения',
+        'Խորվաթիա': 'Хорватия',
+        'Սերբիա': 'Сербия',
+        'Բոսնիա և Հերցեգովինա': 'Босния и Герцеговина',
+        'Չեռնոգորիա': 'Черногория',
+        'Ալբանիա': 'Албания',
+        'Հյուսիսային Մակեդոնիա': 'Северная Македония',
+        'մայրաքաղաք': 'столица',
+        'Երևան': 'Ереван',
+        'Մոսկվա': 'Москва',
+        'Բեռլին': 'Берлин',
+        'Փարիզ': 'Париж',
+        'Հռոմ': 'Рим',
+        'Մադրիդ': 'Мадрид',
+        'Լոնդոն': 'Лондон',
+        'Ամստերդամ': 'Амстердам',
+        'Բրյուսել': 'Брюссель',
+        'Բեռն': 'Берн',
+        'Վիեննա': 'Вена',
+        'Ստոկհոլմ': 'Стокгольм',
+        'Օսլո': 'Осло',
+        'Կոպենհագեն': 'Копенгаген',
+        'Հելսինկի': 'Хельсинки',
+        'Վարշավա': 'Варшава',
+        'Պրահա': 'Прага',
+        'Բուդապեշտ': 'Будапешт',
+        'Բուխարեստ': 'Бухарест',
+        'Սոֆիա': 'София',
+        'Աթենք': 'Афины',
+        'Անկարա': 'Анкара',
+        'Կիև': 'Киев',
+        'Մինսկ': 'Минск',
+        'Վիլնյուս': 'Вильнюс',
+        'Ռիգա': 'Рига',
+        'Տալլին': 'Таллин',
+        'Դուբլին': 'Дублин',
+        'Լիսաբոն': 'Лиссабон',
+        'Վալետա': 'Валлетта',
+        'Նիկոսիա': 'Никосия',
+        'Բրատիսլավա': 'Братислава',
+        'Լյուբլյանա': 'Любляна',
+        'Զագրեբ': 'Загреб',
+        'Բելգրադ': 'Белград',
+        'Սարաևո': 'Сараево',
+        'Պոդգորիցա': 'Подгорица',
+        'Տիրանա': 'Тирана',
+        'Սկոպիե': 'Скопье'
+    };
+    
+    let russianText = text;
+    
+    // Replace Armenian words with Russian equivalents
+    for (const [armenian, russian] of Object.entries(russianMappings)) {
+        russianText = russianText.replace(new RegExp(armenian, 'g'), russian);
+    }
+    
+    return russianText;
+}
+
+function convertToEnglish(text) {
+    // Convert Armenian text to English
+    const englishMappings = {
+        'Հայաստան': 'Armenia',
+        'Ռուսաստան': 'Russia',
+        'Գերմանիա': 'Germany',
+        'Ֆրանսիա': 'France',
+        'Իտալիա': 'Italy',
+        'Իսպանիա': 'Spain',
+        'Մեծ Բրիտանիա': 'United Kingdom',
+        'Նիդերլանդներ': 'Netherlands',
+        'Բելգիա': 'Belgium',
+        'Շվեյցարիա': 'Switzerland',
+        'Ավստրիա': 'Austria',
+        'Շվեդիա': 'Sweden',
+        'Նորվեգիա': 'Norway',
+        'Դանիա': 'Denmark',
+        'Ֆինլանդիա': 'Finland',
+        'Լեհաստան': 'Poland',
+        'Չեխիա': 'Czech Republic',
+        'Հունգարիա': 'Hungary',
+        'Ռումինիա': 'Romania',
+        'Բուլղարիա': 'Bulgaria',
+        'Հունաստան': 'Greece',
+        'Թուրքիա': 'Turkey',
+        'Ուկրաինա': 'Ukraine',
+        'Բելառուս': 'Belarus',
+        'Լիտվա': 'Lithuania',
+        'Լատվիա': 'Latvia',
+        'Էստոնիա': 'Estonia',
+        'Իռլանդիա': 'Ireland',
+        'Պորտուգալիա': 'Portugal',
+        'Լյուքսեմբուրգ': 'Luxembourg',
+        'Մալթա': 'Malta',
+        'Կիպրոս': 'Cyprus',
+        'Սլովակիա': 'Slovakia',
+        'Սլովենիա': 'Slovenia',
+        'Խորվաթիա': 'Croatia',
+        'Սերբիա': 'Serbia',
+        'Բոսնիա և Հերցեգովինա': 'Bosnia and Herzegovina',
+        'Չեռնոգորիա': 'Montenegro',
+        'Ալբանիա': 'Albania',
+        'Հյուսիսային Մակեդոնիա': 'North Macedonia',
+        'մայրաքաղաք': 'capital',
+        'Երևան': 'Yerevan',
+        'Մոսկվա': 'Moscow',
+        'Բեռլին': 'Berlin',
+        'Փարիզ': 'Paris',
+        'Հռոմ': 'Rome',
+        'Մադրիդ': 'Madrid',
+        'Լոնդոն': 'London',
+        'Ամստերդամ': 'Amsterdam',
+        'Բրյուսել': 'Brussels',
+        'Բեռն': 'Bern',
+        'Վիեննա': 'Vienna',
+        'Ստոկհոլմ': 'Stockholm',
+        'Օսլո': 'Oslo',
+        'Կոպենհագեն': 'Copenhagen',
+        'Հելսինկի': 'Helsinki',
+        'Վարշավա': 'Warsaw',
+        'Պրահա': 'Prague',
+        'Բուդապեշտ': 'Budapest',
+        'Բուխարեստ': 'Bucharest',
+        'Սոֆիա': 'Sofia',
+        'Աթենք': 'Athens',
+        'Անկարա': 'Ankara',
+        'Կիև': 'Kyiv',
+        'Մինսկ': 'Minsk',
+        'Վիլնյուս': 'Vilnius',
+        'Ռիգա': 'Riga',
+        'Տալլին': 'Tallinn',
+        'Դուբլին': 'Dublin',
+        'Լիսաբոն': 'Lisbon',
+        'Վալետա': 'Valletta',
+        'Նիկոսիա': 'Nicosia',
+        'Բրատիսլավա': 'Bratislava',
+        'Լյուբլյանա': 'Ljubljana',
+        'Զագրեբ': 'Zagreb',
+        'Բելգրադ': 'Belgrade',
+        'Սարաևո': 'Sarajevo',
+        'Պոդգորիցա': 'Podgorica',
+        'Տիրանա': 'Tirana',
+        'Սկոպիե': 'Skopje'
+    };
+    
+    let englishText = text;
+    
+    // Replace Armenian words with English equivalents
+    for (const [armenian, english] of Object.entries(englishMappings)) {
+        englishText = englishText.replace(new RegExp(armenian, 'g'), english);
+    }
+    
+    return englishText;
 }
 
 // Test Functions
@@ -1323,7 +1688,38 @@ function toggleSound() {
     soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
     
     if (soundEnabled) {
-        speakText('Ձայնը միացված է');
+        const messages = {
+            'armenian': 'Ձայնը միացված է',
+            'russian': 'Звук включен',
+            'english': 'Sound is on'
+        };
+        speakText(messages[currentLanguage]);
+    }
+}
+
+function toggleLanguage() {
+    const languages = ['armenian', 'russian', 'english'];
+    const currentIndex = languages.indexOf(currentLanguage);
+    const nextIndex = (currentIndex + 1) % languages.length;
+    currentLanguage = languages[nextIndex];
+    
+    // Update button icon
+    const icons = {
+        'armenian': '🇦🇲',
+        'russian': '🇷🇺',
+        'english': '🇺🇸'
+    };
+    languageBtn.textContent = icons[currentLanguage];
+    
+    // Show confirmation message
+    const messages = {
+        'armenian': 'Լեզուն փոխվել է հայերեն',
+        'russian': 'Язык изменен на русский',
+        'english': 'Language changed to English'
+    };
+    
+    if (soundEnabled) {
+        speakText(messages[currentLanguage]);
     }
 }
 
