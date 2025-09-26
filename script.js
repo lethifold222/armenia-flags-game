@@ -981,6 +981,7 @@ let volume = 0.5;
 let currentLanguage = 'armenian'; // Only Armenian language
 let useArmTTS = true; // Always use ArmTTS for Armenian
 let armTTS = null; // ArmTTS instance
+let audioManager = null; // AudioManager instance
 
 // Armenian translations only
 const translations = {
@@ -1026,12 +1027,22 @@ async function initializeApp() {
     // Set initial volume
     audioPlayer.volume = volume;
     
-    // Initialize ArmTTS
+    // Initialize AudioManager (pre-recorded audio files)
+    try {
+        audioManager = new AudioManager();
+        await audioManager.initialize();
+        audioManager.setVolume(volume);
+        console.log('AudioManager initialized successfully');
+    } catch (error) {
+        console.error('Failed to initialize AudioManager:', error);
+    }
+    
+    // Initialize ArmTTS as fallback
     try {
         armTTS = new ArmTTS();
         await armTTS.initialize();
         armTTS.setParameters({ volume: volume });
-        console.log('ArmTTS initialized successfully');
+        console.log('ArmTTS initialized successfully as fallback');
     } catch (error) {
         console.error('Failed to initialize ArmTTS:', error);
         useArmTTS = false;
@@ -1049,6 +1060,11 @@ function setupEventListeners() {
     volumeSlider.addEventListener('input', function(e) {
         volume = e.target.value / 100;
         audioPlayer.volume = volume;
+        
+        // Update AudioManager volume
+        if (audioManager && audioManager.isInitialized) {
+            audioManager.setVolume(volume);
+        }
         
         // Update ArmTTS volume
         if (armTTS && armTTS.isInitialized) {
@@ -1186,7 +1202,18 @@ async function speakText(text) {
     // Stop any current speech
     speechSynthesis.cancel();
     
-    // Use ArmTTS if available
+    // Try AudioManager first (pre-recorded audio files)
+    if (audioManager && audioManager.isInitialized) {
+        try {
+            await audioManager.playAudio(text, { volume: volume });
+            return;
+        } catch (error) {
+            console.error('AudioManager error:', error);
+            // Fallback to ArmTTS
+        }
+    }
+    
+    // Fallback to ArmTTS
     if (useArmTTS && armTTS && armTTS.isInitialized) {
         try {
             await armTTS.speak(text, { volume: volume });
@@ -1197,7 +1224,7 @@ async function speakText(text) {
         }
     }
     
-    // Fallback to Web Speech API
+    // Final fallback to Web Speech API
     speakWithWebSpeech(text);
 }
 

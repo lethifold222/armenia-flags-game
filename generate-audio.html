@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор аудиофайлов для армянского TTS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .progress {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+        }
+        .error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        .success {
+            background: #e8f5e8;
+            border-left-color: #4CAF50;
+        }
+        .text-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .text-item {
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .text-item:last-child {
+            border-bottom: none;
+        }
+        .status-icon {
+            font-size: 18px;
+        }
+        .download-all {
+            background: #2196F3;
+        }
+        .download-all:hover {
+            background: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Генератор аудиофайлов для армянского TTS</h1>
+        
+        <div class="controls">
+            <button id="generateBtn">Генерировать все аудиофайлы</button>
+            <button id="downloadAllBtn" class="download-all" disabled>Скачать все файлы</button>
+            <button id="clearBtn">Очистить</button>
+        </div>
+        
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="status" id="status">
+            Нажмите "Генерировать все аудиофайлы" для создания аудиофайлов на армянском языке
+        </div>
+        
+        <div class="text-list" id="textList">
+            <!-- Список текстов будет загружен здесь -->
+        </div>
+    </div>
+
+    <script>
+        class AudioGenerator {
+            constructor() {
+                this.texts = [];
+                this.generatedFiles = [];
+                this.currentIndex = 0;
+                this.isGenerating = false;
+                
+                this.initializeTexts();
+                this.setupEventListeners();
+                this.renderTextList();
+            }
+            
+            initializeTexts() {
+                // Список всех текстов для генерации
+                this.texts = [
+                    // Europe
+                    'Հայաստան', 'Ռուսաստան', 'Գերմանիա', 'Ֆրանսիա', 'Իտալիա', 'Իսպանիա',
+                    'Մեծ Բրիտանիա', 'Նիդերլանդներ', 'Բելգիա', 'Շվեյցարիա', 'Ավստրիա', 'Շվեդիա',
+                    'Նորվեգիա', 'Դանիա', 'Ֆինլանդիա', 'Լեհաստան', 'Չեխիա', 'Հունգարիա',
+                    'Ռումինիա', 'Բուլղարիա', 'Հունաստան', 'Թուրքիա', 'Ուկրաինա', 'Բելառուս',
+                    'Լիտվա', 'Լատվիա', 'Էստոնիա', 'Իռլանդիա', 'Պորտուգալիա', 'Լյուքսեմբուրգ',
+                    'Մալթա', 'Կիպրոս', 'Սլովակիա', 'Սլովենիա', 'Խորվաթիա', 'Սերբիա',
+                    'Բոսնիա և Հերցեգովինա', 'Չեռնոգորիա', 'Ալբանիա', 'Հյուսիսային Մակեդոնիա',
+                    
+                    // Asia
+                    'Չինաստան', 'Ճապոնիա', 'Հնդկաստան', 'Հարավային Կորեա', 'Թաիլանդ', 'Սինգապուր',
+                    'Ինդոնեզիա', 'Մալայզիա', 'Վիետնամ', 'Ֆիլիպիններ', 'Բանգլադեշ', 'Պակիստան',
+                    'Աֆղանստան', 'Իրան', 'Իրաք', 'Սաուդյան Արաբիա', 'Իսրայել', 'Լիբանան',
+                    'Հորդանան', 'Սիրիա', 'Ղազախստան', 'Ուզբեկստան', 'Ղրղզստան', 'Տաջիկստան',
+                    'Տուրկմենստան', 'Մոնղոլիա', 'Մյանմա', 'Կամբոջա', 'Լաոս', 'Բրունեյ',
+                    
+                    // Africa
+                    'Եգիպտոս', 'Հարավային Աֆրիկա', 'Նիգերիա', 'Քենիա', 'Մարոկկո', 'Ալժիր',
+                    'Լիբիա', 'Թունիս', 'Եթովպիա', 'Գանա', 'Սենեգալ', 'Կոտ դ\'Իվուար',
+                    'Կամերուն', 'Կոնգո', 'Ուգանդա', 'Տանզանիա', 'Զիմբաբվե', 'Բոտսվանա',
+                    'Նամիբիա', 'Անգոլա', 'Մոզամբիկ', 'Մադագասկար', 'Մավրիկիոս', 'Սեյշելներ',
+                    
+                    // Americas
+                    'ԱՄՆ', 'Կանադա', 'Բրազիլիա', 'Արգենտինա', 'Մեքսիկա', 'Չիլի',
+                    'Պերու', 'Կոլումբիա', 'Վենեսուելա', 'Էկվադոր', 'Բոլիվիա', 'Պարագվայ',
+                    'Ուրուգվայ', 'Գայանա', 'Սուրինամ', 'Կուբա', 'Դոմինիկյան Հանրապետություն',
+                    'Հայիթի', 'Ճամայկա', 'Բարբադոս', 'Տրինիդադ և Տոբագո', 'Գվատեմալա',
+                    'Հոնդուրաս', 'Նիկարագուա', 'Կոստա Ռիկա', 'Պանամա', 'Բելիզ',
+                    
+                    // Oceania
+                    'Ավստրալիա', 'Նոր Զելանդիա', 'Ֆիջի', 'Պապուա Նոր Գվինեա', 'Սողոմոնյան Կղզիներ',
+                    'Վանուատու', 'Նոր Կալեդոնիա', 'Ֆրանսիական Պոլինեզիա', 'Սամոա', 'Տոնգա',
+                    'Միկրոնեզիա', 'Մարշալյան Կղզիներ', 'Պալաու', 'Կիրիբատի', 'Նաուրու', 'Տուվալու',
+                    
+                    // System messages
+                    'Ձայնը միացված է', 'Ձայնը անջատված է', 'Ճիշտ է!', 'Սխալ է'
+                ];
+            }
+            
+            setupEventListeners() {
+                document.getElementById('generateBtn').addEventListener('click', () => this.generateAll());
+                document.getElementById('downloadAllBtn').addEventListener('click', () => this.downloadAll());
+                document.getElementById('clearBtn').addEventListener('click', () => this.clear());
+            }
+            
+            renderTextList() {
+                const list = document.getElementById('textList');
+                list.innerHTML = this.texts.map((text, index) => `
+                    <div class="text-item" id="item-${index}">
+                        <span>${text}</span>
+                        <span class="status-icon" id="status-${index}">⏳</span>
+                    </div>
+                `).join('');
+            }
+            
+            async generateAll() {
+                if (this.isGenerating) return;
+                
+                this.isGenerating = true;
+                this.currentIndex = 0;
+                this.generatedFiles = [];
+                
+                document.getElementById('generateBtn').disabled = true;
+                document.getElementById('downloadAllBtn').disabled = true;
+                
+                this.updateStatus('Начинаем генерацию аудиофайлов...', 'info');
+                
+                for (let i = 0; i < this.texts.length; i++) {
+                    this.currentIndex = i;
+                    await this.generateAudio(this.texts[i], i);
+                    this.updateProgress((i + 1) / this.texts.length * 100);
+                }
+                
+                this.isGenerating = false;
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('downloadAllBtn').disabled = false;
+                
+                this.updateStatus(`Генерация завершена! Создано ${this.generatedFiles.length} аудиофайлов`, 'success');
+            }
+            
+            async generateAudio(text, index) {
+                try {
+                    this.updateItemStatus(index, '🔄');
+                    
+                    // Используем Web Speech API для генерации аудио
+                    const audioBlob = await this.textToSpeech(text);
+                    
+                    if (audioBlob) {
+                        this.generatedFiles.push({
+                            text: text,
+                            blob: audioBlob,
+                            filename: this.getFilename(text)
+                        });
+                        this.updateItemStatus(index, '✅');
+                    } else {
+                        this.updateItemStatus(index, '❌');
+                    }
+                } catch (error) {
+                    console.error('Error generating audio for:', text, error);
+                    this.updateItemStatus(index, '❌');
+                }
+            }
+            
+            async textToSpeech(text) {
+                return new Promise((resolve) => {
+                    if (!('speechSynthesis' in window)) {
+                        resolve(null);
+                        return;
+                    }
+                    
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'hy-AM'; // Armenian
+                    utterance.rate = 0.8;
+                    utterance.pitch = 0.9;
+                    
+                    // Попробуем найти армянский голос
+                    const voices = speechSynthesis.getVoices();
+                    const armenianVoice = voices.find(voice => 
+                        voice.lang.startsWith('hy') || 
+                        voice.lang.includes('armenian') ||
+                        voice.name.toLowerCase().includes('armenian')
+                    );
+                    
+                    if (armenianVoice) {
+                        utterance.voice = armenianVoice;
+                    } else {
+                        // Если нет армянского голоса, попробуем русский
+                        const russianVoice = voices.find(voice => voice.lang.startsWith('ru'));
+                        if (russianVoice) {
+                            utterance.voice = russianVoice;
+                            utterance.lang = 'ru-RU';
+                        }
+                    }
+                    
+                    // Создаем аудио контекст для записи
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const destination = audioContext.createMediaStreamDestination();
+                    const mediaRecorder = new MediaRecorder(destination.stream);
+                    const chunks = [];
+                    
+                    mediaRecorder.ondataavailable = (event) => {
+                        chunks.push(event.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(chunks, { type: 'audio/wav' });
+                        resolve(blob);
+                    };
+                    
+                    utterance.onstart = () => {
+                        mediaRecorder.start();
+                    };
+                    
+                    utterance.onend = () => {
+                        setTimeout(() => {
+                            mediaRecorder.stop();
+                        }, 500);
+                    };
+                    
+                    utterance.onerror = () => {
+                        resolve(null);
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                });
+            }
+            
+            getFilename(text) {
+                const filenameMap = {
+                    'Հայաստան': 'armenia.mp3',
+                    'Ռուսաստան': 'russia.mp3',
+                    'Գերմանիա': 'germany.mp3',
+                    'Ֆրանսիա': 'france.mp3',
+                    'Իտալիա': 'italy.mp3',
+                    'Իսպանիա': 'spain.mp3',
+                    'Մեծ Բրիտանիա': 'uk.mp3',
+                    'Նիդերլանդներ': 'netherlands.mp3',
+                    'Բելգիա': 'belgium.mp3',
+                    'Շվեյցարիա': 'switzerland.mp3',
+                    'Ավստրիա': 'austria.mp3',
+                    'Շվեդիա': 'sweden.mp3',
+                    'Նորվեգիա': 'norway.mp3',
+                    'Դանիա': 'denmark.mp3',
+                    'Ֆինլանդիա': 'finland.mp3',
+                    'Լեհաստան': 'poland.mp3',
+                    'Չեխիա': 'czech.mp3',
+                    'Հունգարիա': 'hungary.mp3',
+                    'Ռումինիա': 'romania.mp3',
+                    'Բուլղարիա': 'bulgaria.mp3',
+                    'Հունաստան': 'greece.mp3',
+                    'Թուրքիա': 'turkey.mp3',
+                    'Ուկրաինա': 'ukraine.mp3',
+                    'Բելառուս': 'belarus.mp3',
+                    'Լիտվա': 'lithuania.mp3',
+                    'Լատվիա': 'latvia.mp3',
+                    'Էստոնիա': 'estonia.mp3',
+                    'Իռլանդիա': 'ireland.mp3',
+                    'Պորտուգալիա': 'portugal.mp3',
+                    'Լյուքսեմբուրգ': 'luxembourg.mp3',
+                    'Մալթա': 'malta.mp3',
+                    'Կիպրոս': 'cyprus.mp3',
+                    'Սլովակիա': 'slovakia.mp3',
+                    'Սլովենիա': 'slovenia.mp3',
+                    'Խորվաթիա': 'croatia.mp3',
+                    'Սերբիա': 'serbia.mp3',
+                    'Բոսնիա և Հերցեգովինա': 'bosnia.mp3',
+                    'Չեռնոգորիա': 'montenegro.mp3',
+                    'Ալբանիա': 'albania.mp3',
+                    'Հյուսիսային Մակեդոնիա': 'macedonia.mp3',
+                    'Ձայնը միացված է': 'sound_on.mp3',
+                    'Ձայնը անջատված է': 'sound_off.mp3',
+                    'Ճիշտ է!': 'correct.mp3',
+                    'Սխալ է': 'incorrect.mp3'
+                };
+                
+                return filenameMap[text] || 'unknown.mp3';
+            }
+            
+            updateItemStatus(index, status) {
+                const statusElement = document.getElementById(`status-${index}`);
+                if (statusElement) {
+                    statusElement.textContent = status;
+                }
+            }
+            
+            updateProgress(percent) {
+                document.getElementById('progressBar').style.width = percent + '%';
+            }
+            
+            updateStatus(message, type = 'info') {
+                const status = document.getElementById('status');
+                status.textContent = message;
+                status.className = `status ${type}`;
+            }
+            
+            downloadAll() {
+                if (this.generatedFiles.length === 0) {
+                    this.updateStatus('Нет файлов для скачивания', 'error');
+                    return;
+                }
+                
+                this.generatedFiles.forEach(file => {
+                    const url = URL.createObjectURL(file.blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = file.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                });
+                
+                this.updateStatus(`Скачано ${this.generatedFiles.length} файлов`, 'success');
+            }
+            
+            clear() {
+                this.generatedFiles = [];
+                this.currentIndex = 0;
+                this.renderTextList();
+                this.updateProgress(0);
+                this.updateStatus('Очищено', 'info');
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new AudioGenerator();
+        });
+    </script>
+</body>
+</html>
