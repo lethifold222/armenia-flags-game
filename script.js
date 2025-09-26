@@ -980,6 +980,7 @@ let soundEnabled = true;
 let volume = 0.5;
 let currentLanguage = 'armenian'; // Only Armenian language
 let useArmTTS = true; // Always use ArmTTS for Armenian
+let armTTS = null; // ArmTTS instance
 
 // Armenian translations only
 const translations = {
@@ -1021,9 +1022,20 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
 });
 
-function initializeApp() {
+async function initializeApp() {
     // Set initial volume
     audioPlayer.volume = volume;
+    
+    // Initialize ArmTTS
+    try {
+        armTTS = new ArmTTS();
+        await armTTS.initialize();
+        armTTS.setParameters({ volume: volume });
+        console.log('ArmTTS initialized successfully');
+    } catch (error) {
+        console.error('Failed to initialize ArmTTS:', error);
+        useArmTTS = false;
+    }
     
     // Show main menu
     showMainMenu();
@@ -1037,6 +1049,11 @@ function setupEventListeners() {
     volumeSlider.addEventListener('input', function(e) {
         volume = e.target.value / 100;
         audioPlayer.volume = volume;
+        
+        // Update ArmTTS volume
+        if (armTTS && armTTS.isInitialized) {
+            armTTS.setParameters({ volume: volume });
+        }
     });
 }
 
@@ -1163,123 +1180,25 @@ function showAudioFeedback() {
     }, 1000);
 }
 
-function speakText(text) {
+async function speakText(text) {
     if (!soundEnabled) return;
     
     // Stop any current speech
     speechSynthesis.cancel();
     
-    // Always use ArmTTS for Armenian text
-    if (useArmTTS) {
-        speakWithArmTTS(text);
-        return;
-    }
-    
-    // Fallback to phonetic conversion if ArmTTS fails
-    const textToSpeak = createAdvancedArmenianText(text);
-    const targetLang = 'en-US';
-    
-    // Use Web Speech API
-    if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(textToSpeak);
-        utterance.lang = targetLang;
-        utterance.volume = volume;
-        utterance.rate = 0.8; // Natural speaking rate
-        utterance.pitch = 0.9; // Slightly lower pitch for more natural sound
-        
-        // Add event listeners for better control
-        utterance.onstart = () => {
-            console.log('Speech started:', textToSpeak);
-        };
-        
-        utterance.onerror = (event) => {
-            console.error('Speech error:', event.error);
-        };
-        
-        // Wait for voices to load
-        const speak = () => {
-            const voices = speechSynthesis.getVoices();
-            
-            // Try to find the most natural voice for the target language
-            let targetVoice = null;
-            
-            // Priority list of preferred voices (more natural sounding)
-            const preferredVoices = [
-                'Google UK English Female',
-                'Google UK English Male', 
-                'Google US English Female',
-                'Google US English Male',
-                'Microsoft Zira Desktop',
-                'Microsoft David Desktop',
-                'Samantha',
-                'Karen',
-                'Anna',
-                'Alex',
-                'Victoria',
-                'Daniel',
-                'Moira',
-                'Tessa',
-                'Veena',
-                'Rishi',
-                'Amélie',
-                'Thomas',
-                'Carmit',
-                'Lekha',
-                'Mariska',
-                'Monica',
-                'Nora',
-                'Paulina',
-                'Satu',
-                'Sin-ji',
-                'Ting-Ting',
-                'Yuri'
-            ];
-            
-            // First try to find a preferred voice
-            for (const preferredName of preferredVoices) {
-                targetVoice = voices.find(voice => 
-                    voice.name === preferredName && 
-                    voice.lang.startsWith(targetLang.split('-')[0])
-                );
-                if (targetVoice) break;
-            }
-            
-            // If no preferred voice found, try to find any female voice
-            if (!targetVoice) {
-                targetVoice = voices.find(voice => 
-                    voice.lang.startsWith(targetLang.split('-')[0]) &&
-                    (voice.name.toLowerCase().includes('female') || 
-                     voice.name.toLowerCase().includes('woman') ||
-                     voice.name.toLowerCase().includes('girl'))
-                );
-            }
-            
-            // If still no voice, try any voice for the language
-            if (!targetVoice) {
-                targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
-            }
-            
-            // If still no voice, try any available voice
-            if (!targetVoice && voices.length > 0) {
-                targetVoice = voices[0];
-            }
-            
-            if (targetVoice) {
-                utterance.voice = targetVoice;
-                console.log('Using voice:', targetVoice.name, 'for language:', targetLang);
-            }
-            
-            speechSynthesis.speak(utterance);
-        };
-        
-        // If voices are already loaded, speak immediately
-        if (speechSynthesis.getVoices().length > 0) {
-            speak();
-        } else {
-            // Wait for voices to load
-            speechSynthesis.onvoiceschanged = speak;
+    // Use ArmTTS if available
+    if (useArmTTS && armTTS && armTTS.isInitialized) {
+        try {
+            await armTTS.speak(text, { volume: volume });
+            return;
+        } catch (error) {
+            console.error('ArmTTS error:', error);
+            // Fallback to Web Speech API
         }
     }
+    
+    // Fallback to Web Speech API
+    speakWithWebSpeech(text);
 }
 
 function createSimplifiedText(armenianText) {
@@ -1921,61 +1840,7 @@ function speakWithWebSpeech(text) {
     }
 }
 
-// Armenian TTS via RapidAPI
-async function speakWithArmTTS(text) {
-    if (!soundEnabled) return;
-    
-    try {
-        // You need to get a RapidAPI key from https://rapidapi.com/albertgrigoryan/api/armtts1/pricing
-        const RAPIDAPI_KEY = 'YOUR_RAPIDAPI_KEY_HERE'; // Replace with your actual key
-        
-        if (RAPIDAPI_KEY === 'YOUR_RAPIDAPI_KEY_HERE') {
-            console.warn('RapidAPI key not configured. Please get a key from https://rapidapi.com/albertgrigoryan/api/armtts1/pricing');
-            // Fallback to phonetic conversion
-            const phoneticText = createAdvancedArmenianText(text);
-            speakWithWebSpeech(phoneticText);
-            return;
-        }
-        
-        const response = await fetch('https://armtts1.p.rapidapi.com/generate', {
-            method: 'POST',
-            headers: {
-                'X-RapidAPI-Key': RAPIDAPI_KEY,
-                'X-RapidAPI-Host': 'armtts1.p.rapidapi.com',
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                text: text,
-                speed: 1.0
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const audioBlob = await response.blob();
-        const audioUrl = URL.createObjectURL(audioBlob);
-        
-        // Play the audio
-        const audio = new Audio(audioUrl);
-        audio.volume = volume;
-        audio.play();
-        
-        // Clean up the URL after playing
-        audio.onended = () => {
-            URL.revokeObjectURL(audioUrl);
-        };
-        
-        console.log('ArmTTS audio generated and playing');
-        
-    } catch (error) {
-        console.error('ArmTTS error:', error);
-        // Fallback to phonetic conversion
-        const phoneticText = createAdvancedArmenianText(text);
-        speakWithWebSpeech(phoneticText);
-    }
-}
+// Old RapidAPI ArmTTS function removed - now using JavaScript ArmTTS
 
 // Load voices when available
 if ('speechSynthesis' in window) {
