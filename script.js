@@ -1383,9 +1383,9 @@ function speakText(text) {
     let targetLang = 'en-US';
     
     if (currentLanguage === 'armenian') {
-        // For Armenian text, try to use Armenian voice first, fallback to English
-        textToSpeak = text; // Keep original Armenian text
-        targetLang = 'hy-AM'; // Try Armenian first
+        // For Armenian text, use advanced phonetic conversion
+        textToSpeak = createAdvancedArmenianText(text);
+        targetLang = 'en-US'; // Use English voice with phonetic text
     } else if (currentLanguage === 'russian') {
         // Convert to Russian
         textToSpeak = convertToRussian(text);
@@ -1401,84 +1401,38 @@ function speakText(text) {
         const utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = targetLang;
         utterance.volume = volume;
-        utterance.rate = 0.6; // Slower for children
-        utterance.pitch = 1.2; // Higher pitch for children
+        utterance.rate = 0.7; // Slightly faster for better pronunciation
+        utterance.pitch = 1.0; // Normal pitch for better clarity
+        
+        // Add event listeners for better control
+        utterance.onstart = () => {
+            console.log('Speech started:', textToSpeak);
+        };
+        
+        utterance.onerror = (event) => {
+            console.error('Speech error:', event.error);
+        };
         
         // Wait for voices to load
         const speak = () => {
             const voices = speechSynthesis.getVoices();
             
-            // Special handling for Armenian
-            if (currentLanguage === 'armenian') {
-                // First try to find Armenian voice
-                let armenianVoice = voices.find(voice => 
-                    voice.lang.startsWith('hy') || 
-                    voice.lang.includes('armenian') ||
-                    voice.name.toLowerCase().includes('armenian')
-                );
-                
-                if (armenianVoice) {
-                    utterance.voice = armenianVoice;
-                    utterance.lang = 'hy-AM';
-                } else {
-                    // Try Russian voice as fallback (better for Armenian pronunciation)
-                    let russianVoice = voices.find(voice => 
-                        voice.lang.startsWith('ru') &&
-                        (voice.name.toLowerCase().includes('female') || 
-                         voice.name.toLowerCase().includes('woman'))
-                    );
-                    
-                    if (!russianVoice) {
-                        russianVoice = voices.find(voice => voice.lang.startsWith('ru'));
-                    }
-                    
-                    if (russianVoice) {
-                        utterance.voice = russianVoice;
-                        utterance.lang = 'ru-RU';
-                        // Keep original Armenian text - Russian voice might handle it better
-                    } else {
-                        // Final fallback to English with converted text
-                        textToSpeak = createSimplifiedText(text);
-                        utterance.text = textToSpeak;
-                        utterance.lang = 'en-US';
-                        
-                        // Try to find English voice
-                        let englishVoice = voices.find(voice => 
-                            voice.lang.startsWith('en') &&
-                            (voice.name.toLowerCase().includes('female') || 
-                             voice.name.toLowerCase().includes('woman') ||
-                             voice.name.toLowerCase().includes('samantha') ||
-                             voice.name.toLowerCase().includes('karen') ||
-                             voice.name.toLowerCase().includes('anna'))
-                        );
-                        
-                        if (!englishVoice) {
-                            englishVoice = voices.find(voice => voice.lang.startsWith('en'));
-                        }
-                        
-                        if (englishVoice) {
-                            utterance.voice = englishVoice;
-                        }
-                    }
-                }
-            } else {
-                // For other languages, use normal logic
-                let targetVoice = voices.find(voice => 
-                    voice.lang.startsWith(targetLang.split('-')[0]) &&
-                    (voice.name.toLowerCase().includes('female') || 
-                     voice.name.toLowerCase().includes('woman') ||
-                     voice.name.toLowerCase().includes('samantha') ||
-                     voice.name.toLowerCase().includes('karen') ||
-                     voice.name.toLowerCase().includes('anna'))
-                );
-                
-                if (!targetVoice) {
-                    targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
-                }
-                
-                if (targetVoice) {
-                    utterance.voice = targetVoice;
-                }
+            // Try to find a good voice for the target language
+            let targetVoice = voices.find(voice => 
+                voice.lang.startsWith(targetLang.split('-')[0]) &&
+                (voice.name.toLowerCase().includes('female') || 
+                 voice.name.toLowerCase().includes('woman') ||
+                 voice.name.toLowerCase().includes('samantha') ||
+                 voice.name.toLowerCase().includes('karen') ||
+                 voice.name.toLowerCase().includes('anna'))
+            );
+            
+            if (!targetVoice) {
+                targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
+            }
+            
+            if (targetVoice) {
+                utterance.voice = targetVoice;
             }
             
             speechSynthesis.speak(utterance);
@@ -1504,6 +1458,48 @@ function createSimplifiedText(armenianText) {
         'Ճիշտ է!': 'Correct!',
         'Սխալ է': 'Incorrect',
         'մայրաքաղաք': 'capital',
+        
+        // Armenian to English phonetic mapping
+        'Հայ': 'Hai',
+        'Ռուս': 'Rus',
+        'Գերման': 'German',
+        'Ֆրանս': 'French',
+        'Իտալ': 'Italian',
+        'Իսպան': 'Spanish',
+        'Բրիտան': 'British',
+        'Նիդերլանդ': 'Dutch',
+        'Բելգ': 'Belgian',
+        'Շվեյցար': 'Swiss',
+        'Ավստրի': 'Austrian',
+        'Շվեդ': 'Swedish',
+        'Նորվեգ': 'Norwegian',
+        'Դանի': 'Danish',
+        'Ֆինլանդ': 'Finnish',
+        'Լեհ': 'Polish',
+        'Չեխ': 'Czech',
+        'Հունգար': 'Hungarian',
+        'Ռումին': 'Romanian',
+        'Բուլղար': 'Bulgarian',
+        'Հուն': 'Greek',
+        'Թուրք': 'Turkish',
+        'Ուկրաին': 'Ukrainian',
+        'Բելառուս': 'Belarusian',
+        'Լիտվ': 'Lithuanian',
+        'Լատվ': 'Latvian',
+        'Էստոն': 'Estonian',
+        'Իռլանդ': 'Irish',
+        'Պորտուգալ': 'Portuguese',
+        'Լյուքսեմբուրգ': 'Luxembourg',
+        'Մալթ': 'Maltese',
+        'Կիպրոս': 'Cypriot',
+        'Սլովակ': 'Slovak',
+        'Սլովեն': 'Slovenian',
+        'Խորվաթ': 'Croatian',
+        'Սերբ': 'Serbian',
+        'Բոսնի': 'Bosnian',
+        'Չեռնոգոր': 'Montenegrin',
+        'Ալբան': 'Albanian',
+        'Մակեդոն': 'Macedonian',
         
         // Countries
         'Հայաստան': 'Armenia',
@@ -1596,6 +1592,116 @@ function createSimplifiedText(armenianText) {
     }
     
     return simplifiedText;
+}
+
+function createAdvancedArmenianText(armenianText) {
+    // Advanced phonetic conversion for better pronunciation
+    const phoneticMappings = {
+        // Armenian letters to English phonetic equivalents
+        'ա': 'a', 'բ': 'b', 'գ': 'g', 'դ': 'd', 'ե': 'e', 'զ': 'z', 'է': 'e', 'ը': 'e', 'թ': 't', 'ժ': 'zh',
+        'ի': 'i', 'լ': 'l', 'խ': 'kh', 'ծ': 'ts', 'կ': 'k', 'հ': 'h', 'ձ': 'dz', 'ղ': 'gh', 'ճ': 'ch', 'մ': 'm',
+        'յ': 'y', 'ն': 'n', 'շ': 'sh', 'ո': 'o', 'չ': 'ch', 'պ': 'p', 'ջ': 'j', 'ռ': 'r', 'ս': 's', 'վ': 'v',
+        'տ': 't', 'ր': 'r', 'ց': 'ts', 'ու': 'u', 'փ': 'p', 'ք': 'k', 'և': 'ev', 'օ': 'o', 'ֆ': 'f',
+        
+        // Capital letters
+        'Ա': 'A', 'Բ': 'B', 'Գ': 'G', 'Դ': 'D', 'Ե': 'E', 'Զ': 'Z', 'Է': 'E', 'Ը': 'E', 'Թ': 'T', 'Ժ': 'Zh',
+        'Ի': 'I', 'Լ': 'L', 'Խ': 'Kh', 'Ծ': 'Ts', 'Կ': 'K', 'Հ': 'H', 'Ձ': 'Dz', 'Ղ': 'Gh', 'Ճ': 'Ch', 'Մ': 'M',
+        'Յ': 'Y', 'Ն': 'N', 'Շ': 'Sh', 'Ո': 'O', 'Չ': 'Ch', 'Պ': 'P', 'Ջ': 'J', 'Ռ': 'R', 'Ս': 'S', 'Վ': 'V',
+        'Տ': 'T', 'Ր': 'R', 'Ց': 'Ts', 'ՈՒ': 'U', 'Փ': 'P', 'Ք': 'K', 'Օ': 'O', 'Ֆ': 'F',
+        
+        // Common words and phrases
+        'մայրաքաղաք': 'mayrakaghak',
+        'Հայաստան': 'Hayastan',
+        'Ռուսաստան': 'Rusastan',
+        'Գերմանիա': 'Germania',
+        'Ֆրանսիա': 'Fransia',
+        'Իտալիա': 'Italia',
+        'Իսպանիա': 'Ispania',
+        'Մեծ Բրիտանիա': 'Mets Britania',
+        'Նիդերլանդներ': 'Niderlandner',
+        'Բելգիա': 'Belgia',
+        'Շվեյցարիա': 'Shveitsaria',
+        'Ավստրիա': 'Avstria',
+        'Շվեդիա': 'Shvedia',
+        'Նորվեգիա': 'Norvegia',
+        'Դանիա': 'Dania',
+        'Ֆինլանդիա': 'Finlandia',
+        'Լեհաստան': 'Lehastan',
+        'Չեխիա': 'Chekhia',
+        'Հունգարիա': 'Hungaria',
+        'Ռումինիա': 'Ruminia',
+        'Բուլղարիա': 'Bulgaria',
+        'Հունաստան': 'Hunastan',
+        'Թուրքիա': 'Turkia',
+        'Ուկրաինա': 'Ukraina',
+        'Բելառուս': 'Belarus',
+        'Լիտվա': 'Litva',
+        'Լատվիա': 'Latvia',
+        'Էստոնիա': 'Estonia',
+        'Իռլանդիա': 'Irlandia',
+        'Պորտուգալիա': 'Portugalia',
+        'Լյուքսեմբուրգ': 'Lyuksemburg',
+        'Մալթա': 'Malta',
+        'Կիպրոս': 'Kipros',
+        'Սլովակիա': 'Slovakia',
+        'Սլովենիա': 'Slovenia',
+        'Խորվաթիա': 'Khrovatia',
+        'Սերբիա': 'Serbia',
+        'Բոսնիա և Հերցեգովինա': 'Bosnia yev Hertsegovina',
+        'Չեռնոգորիա': 'Chernogoria',
+        'Ալբանիա': 'Albania',
+        'Հյուսիսային Մակեդոնիա': 'Hyusisayin Makedonia',
+        
+        // Capitals
+        'Երևան': 'Yerevan',
+        'Մոսկվա': 'Moskva',
+        'Բեռլին': 'Berlin',
+        'Փարիզ': 'Paris',
+        'Հռոմ': 'Hrom',
+        'Մադրիդ': 'Madrid',
+        'Լոնդոն': 'London',
+        'Ամստերդամ': 'Amsterdam',
+        'Բրյուսել': 'Bryusel',
+        'Բեռն': 'Bern',
+        'Վիեննա': 'Vienna',
+        'Ստոկհոլմ': 'Stockholm',
+        'Օսլո': 'Oslo',
+        'Կոպենհագեն': 'Kopenhagen',
+        'Հելսինկի': 'Helsinki',
+        'Վարշավա': 'Varshava',
+        'Պրահա': 'Prakha',
+        'Բուդապեշտ': 'Budapesht',
+        'Բուխարեստ': 'Bukharest',
+        'Սոֆիա': 'Sofia',
+        'Աթենք': 'Atenk',
+        'Անկարա': 'Ankara',
+        'Կիև': 'Kiev',
+        'Մինսկ': 'Minsk',
+        'Վիլնյուս': 'Vilnyus',
+        'Ռիգա': 'Riga',
+        'Տալլին': 'Tallinn',
+        'Դուբլին': 'Dublin',
+        'Լիսաբոն': 'Lisabon',
+        'Վալետա': 'Valetta',
+        'Նիկոսիա': 'Nikosiya',
+        'Բրատիսլավա': 'Bratislava',
+        'Լյուբլյանա': 'Lyublyana',
+        'Զագրեբ': 'Zagreb',
+        'Բելգրադ': 'Belgrad',
+        'Սարաևո': 'Sarajevo',
+        'Պոդգորիցա': 'Podgoritsa',
+        'Տիրանա': 'Tirana',
+        'Սկոպիե': 'Skopje'
+    };
+    
+    let phoneticText = armenianText;
+    
+    // Replace common phrases first
+    for (const [armenian, phonetic] of Object.entries(phoneticMappings)) {
+        phoneticText = phoneticText.replace(new RegExp(armenian, 'g'), phonetic);
+    }
+    
+    return phoneticText;
 }
 
 function convertToRussian(text) {
