@@ -1027,26 +1027,7 @@ async function initializeApp() {
     // Set initial volume
     audioPlayer.volume = volume;
     
-    // Initialize AudioManager (pre-recorded audio files)
-    try {
-        audioManager = new AudioManager();
-        await audioManager.initialize();
-        audioManager.setVolume(volume);
-        console.log('AudioManager initialized successfully');
-    } catch (error) {
-        console.error('Failed to initialize AudioManager:', error);
-    }
-    
-    // Initialize ArmTTS as fallback
-    try {
-        armTTS = new ArmTTS();
-        await armTTS.initialize();
-        armTTS.setParameters({ volume: volume });
-        console.log('ArmTTS initialized successfully as fallback');
-    } catch (error) {
-        console.error('Failed to initialize ArmTTS:', error);
-        useArmTTS = false;
-    }
+    // Инициализация приложения
     
     // Show main menu
     showMainMenu();
@@ -1197,178 +1178,223 @@ function showAudioFeedback() {
 }
 
 async function speakText(text) {
-    if (!soundEnabled) return;
+    if (!soundEnabled) {
+        return;
+    }
     
     // Stop any current speech
     speechSynthesis.cancel();
     
-    // Try AudioManager first (pre-recorded audio files)
-    if (audioManager && audioManager.isInitialized) {
-        try {
-            await audioManager.playAudio(text, { volume: volume });
-            return;
-        } catch (error) {
-            console.error('AudioManager error:', error);
-            // Fallback to ArmTTS
-        }
-    }
-    
-    // Fallback to ArmTTS
-    if (useArmTTS && armTTS && armTTS.isInitialized) {
-        try {
-            await armTTS.speak(text, { volume: volume });
-            return;
-        } catch (error) {
-            console.error('ArmTTS error:', error);
-            // Fallback to Web Speech API
-        }
-    }
-    
-    // Final fallback to Web Speech API
+    // Use Web Speech API with Armenian text transliteration
     speakWithWebSpeech(text);
 }
 
 function createSimplifiedText(armenianText) {
-    // Create a simplified English version for better pronunciation
+    // Create a phonetic English version for better pronunciation
     const countryMappings = {
-        // System messages
-        'Ձայնը միացված է': 'Sound is on',
-        'Ձայնը անջատված է': 'Sound is off',
-        'Լեզուն փոխվել է հայերեն': 'Language changed to Armenian',
-        'Ճիշտ է!': 'Correct!',
-        'Սխալ է': 'Incorrect',
-        'մայրաքաղաք': 'capital',
+        // System messages with phonetic pronunciation
+        'Ձայնը միացված է': 'Dzayn uh mee ats vats eh',
+        'Ձայնը անջատված է': 'Dzayn uh ahn jat vats eh',
+        'Լեզուն փոխվել է հայերեն': 'Lezoon pokh vel eh hay eren',
+        'Ճիշտ է!': 'Chisht eh',
+        'Սխալ է': 'Skhahl eh',
+        'մայրաքաղաք': 'mayrakaghak',
         
-        // Armenian to English phonetic mapping
-        'Հայ': 'Hai',
-        'Ռուս': 'Rus',
-        'Գերման': 'German',
-        'Ֆրանս': 'French',
-        'Իտալ': 'Italian',
-        'Իսպան': 'Spanish',
-        'Բրիտան': 'British',
-        'Նիդերլանդ': 'Dutch',
-        'Բելգ': 'Belgian',
-        'Շվեյցար': 'Swiss',
-        'Ավստրի': 'Austrian',
-        'Շվեդ': 'Swedish',
-        'Նորվեգ': 'Norwegian',
-        'Դանի': 'Danish',
-        'Ֆինլանդ': 'Finnish',
-        'Լեհ': 'Polish',
-        'Չեխ': 'Czech',
-        'Հունգար': 'Hungarian',
-        'Ռումին': 'Romanian',
-        'Բուլղար': 'Bulgarian',
-        'Հուն': 'Greek',
-        'Թուրք': 'Turkish',
-        'Ուկրաին': 'Ukrainian',
-        'Բելառուս': 'Belarusian',
-        'Լիտվ': 'Lithuanian',
-        'Լատվ': 'Latvian',
-        'Էստոն': 'Estonian',
-        'Իռլանդ': 'Irish',
-        'Պորտուգալ': 'Portuguese',
-        'Լյուքսեմբուրգ': 'Luxembourg',
-        'Մալթ': 'Maltese',
-        'Կիպրոս': 'Cypriot',
-        'Սլովակ': 'Slovak',
-        'Սլովեն': 'Slovenian',
-        'Խորվաթ': 'Croatian',
-        'Սերբ': 'Serbian',
-        'Բոսնի': 'Bosnian',
-        'Չեռնոգոր': 'Montenegrin',
-        'Ալբան': 'Albanian',
-        'Մակեդոն': 'Macedonian',
+        // Полные фразы с правильным произношением (без слова "столица")
+        'Հայաստան, մայրաքաղաք Երևան': 'Hayastan, Yerevan',
+        'Ռուսաստան, մայրաքաղաք Մոսկվա': 'Rusastan, Moskva',
+        'Գերմանիա, մայրաքաղաք Բեռլին': 'Germania, Berlin',
+        'Ֆրանսիա, մայրաքաղաք Փարիզ': 'Fransia, Pariz',
+        'Իտալիա, մայրաքաղաք Հռոմ': 'Italia, Hrom',
+        'Իսպանիա, մայրաքաղաք Մադրիդ': 'Ispania, Madrid',
+        'Մեծ Բրիտանիա, մայրաքաղաք Լոնդոն': 'Mets Britania, London',
+        'Նիդերլանդներ, մայրաքաղաք Ամստերդամ': 'Niderlandner, Amsterdam',
+        'Բելգիա, մայրաքաղաք Բրյուսել': 'Belgia, Bryusel',
+        'Շվեյցարիա, մայրաքաղաք Բեռն': 'Shveitsaria, Bern',
+        'Ավստրիա, մայրաքաղաք Վիեննա': 'Avstria, Vienna',
+        'Շվեդիա, մայրաքաղաք Ստոկհոլմ': 'Shvedia, Stockholm',
+        'Նորվեգիա, մայրաքաղաք Օսլո': 'Norvegia, Oslo',
+        'Դանիա, մայրաքաղաք Կոպենհագեն': 'Dania, Copenhagen',
+        'Ֆինլանդիա, մայրաքաղաք Հելսինկի': 'Finlandia, Helsinki',
+        'Լեհաստան, մայրաքաղաք Վարշավա': 'Lehastan, Warsaw',
+        'Չեխիա, մայրաքաղաք Պրահա': 'Chekhia, Prague',
+        'Հունգարիա, մայրաքաղաք Բուդապեշտ': 'Hungaria, Budapest',
+        'Ռումինիա, մայրաքաղաք Բուխարեստ': 'Ruminia, Bucharest',
+        'Բուլղարիա, մայրաքաղաք Սոֆիա': 'Bulgaria, Sofia',
+        'Հունաստան, մայրաքաղաք Աթենք': 'Hunastan, Athens',
+        'Թուրքիա, մայրաքաղաք Անկարա': 'Turkia, Ankara',
+        'Ուկրաինա, մայրաքաղաք Կիև': 'Ukraina, Kiev',
+        'Բելառուս, մայրաքաղաք Մինսկ': 'Belarus, Minsk',
+        'Լիտվա, մայրաքաղաք Վիլնյուս': 'Litva, Vilnius',
+        'Լատվիա, մայրաքաղաք Ռիգա': 'Latvia, Riga',
+        'Էստոնիա, մայրաքաղաք Տալլին': 'Estonia, Tallinn',
+        'Իռլանդիա, մայրաքաղաք Դուբլին': 'Irlandia, Dublin',
+        'Պորտուգալիա, մայրաքաղաք Լիսաբոն': 'Portugalia, Lisbon',
+        'Լյուքսեմբուրգ, մայրաքաղաք Լյուքսեմբուրգ': 'Lyuksemburg, Luxembourg',
+        'Մալթա, մայրաքաղաք Վալետա': 'Malta, Valletta',
+        'Կիպրոս, մայրաքաղաք Նիկոսիա': 'Kipros, Nicosia',
+        'Սլովակիա, մայրաքաղաք Բրատիսլավա': 'Slovakia, Bratislava',
+        'Սլովենիա, մայրաքաղաք Լյուբլյանա': 'Slovenia, Ljubljana',
+        'Խորվաթիա, մայրաքաղաք Զագրեբ': 'Khrovatia, Zagreb',
+        'Սերբիա, մայրաքաղաք Բելգրադ': 'Serbia, Belgrade',
+        'Բոսնիա և Հերցեգովինա, մայրաքաղաք Սարաևո': 'Bosnia yev Hertsegovina, Sarajevo',
+        'Չեռնոգորիա, մայրաքաղաք Պոդգորիցա': 'Chernogoria, Podgoritsa',
+        'Ալբանիա, մայրաքաղաք Տիրանա': 'Albania, Tirana',
+        'Հյուսիսային Մակեդոնիա, մայրաքաղաք Սկոպիե': 'Hyusisayin Makedonia, Skopje',
         
-        // Countries
-        'Հայաստան': 'Armenia',
-        'Ռուսաստան': 'Russia', 
-        'Գերմանիա': 'Germany',
-        'Ֆրանսիա': 'France',
-        'Իտալիա': 'Italy',
-        'Իսպանիա': 'Spain',
-        'Մեծ Բրիտանիա': 'United Kingdom',
-        'Նիդերլանդներ': 'Netherlands',
-        'Բելգիա': 'Belgium',
-        'Շվեյցարիա': 'Switzerland',
-        'Ավստրիա': 'Austria',
-        'Շվեդիա': 'Sweden',
-        'Նորվեգիա': 'Norway',
-        'Դանիա': 'Denmark',
-        'Ֆինլանդիա': 'Finland',
-        'Լեհաստան': 'Poland',
-        'Չեխիա': 'Czech Republic',
-        'Հունգարիա': 'Hungary',
-        'Ռումինիա': 'Romania',
-        'Բուլղարիա': 'Bulgaria',
-        'Հունաստան': 'Greece',
-        'Թուրքիա': 'Turkey',
-        'Ուկրաինա': 'Ukraine',
-        'Բելառուս': 'Belarus',
-        'Լիտվա': 'Lithuania',
-        'Լատվիա': 'Latvia',
-        'Էստոնիա': 'Estonia',
-        'Իռլանդիա': 'Ireland',
-        'Պորտուգալիա': 'Portugal',
-        'Լյուքսեմբուրգ': 'Luxembourg',
-        'Մալթա': 'Malta',
-        'Կիպրոս': 'Cyprus',
-        'Սլովակիա': 'Slovakia',
-        'Սլովենիա': 'Slovenia',
-        'Խորվաթիա': 'Croatia',
-        'Սերբիա': 'Serbia',
-        'Բոսնիա և Հերցեգովինա': 'Bosnia and Herzegovina',
-        'Չեռնոգորիա': 'Montenegro',
-        'Ալբանիա': 'Albania',
-        'Հյուսիսային Մակեդոնիա': 'North Macedonia',
-        'մայրաքաղաք': 'capital',
-        'Երևան': 'Yerevan',
-        'Մոսկվա': 'Moscow',
-        'Բեռլին': 'Berlin',
-        'Փարիզ': 'Paris',
-        'Հռոմ': 'Rome',
-        'Մադրիդ': 'Madrid',
-        'Լոնդոն': 'London',
-        'Ամստերդամ': 'Amsterdam',
-        'Բրյուսել': 'Brussels',
-        'Բեռն': 'Bern',
-        'Վիեննա': 'Vienna',
-        'Ստոկհոլմ': 'Stockholm',
-        'Օսլո': 'Oslo',
-        'Կոպենհագեն': 'Copenhagen',
-        'Հելսինկի': 'Helsinki',
-        'Վարշավա': 'Warsaw',
-        'Պրահա': 'Prague',
-        'Բուդապեշտ': 'Budapest',
-        'Բուխարեստ': 'Bucharest',
-        'Սոֆիա': 'Sofia',
-        'Աթենք': 'Athens',
-        'Անկարա': 'Ankara',
-        'Կիև': 'Kyiv',
-        'Մինսկ': 'Minsk',
-        'Վիլնյուս': 'Vilnius',
-        'Ռիգա': 'Riga',
-        'Տալլին': 'Tallinn',
-        'Դուբլին': 'Dublin',
-        'Լիսաբոն': 'Lisbon',
-        'Վալետա': 'Valletta',
-        'Նիկոսիա': 'Nicosia',
-        'Բրատիսլավա': 'Bratislava',
-        'Լյուբլյանա': 'Ljubljana',
-        'Զագրեբ': 'Zagreb',
-        'Բելգրադ': 'Belgrade',
-        'Սարաևո': 'Sarajevo',
-        'Պոդգորիցա': 'Podgorica',
-        'Տիրանա': 'Tirana',
-        'Սկոպիե': 'Skopje'
+        // Asian countries
+        'Չինաստան, մայրաքաղաք Պեկին': 'China, Beijing',
+        'Ճապոնիա, մայրաքաղաք Տոկիո': 'Japan, Tokyo',
+        'Հնդկաստան, մայրաքաղաք Նյու Դելի': 'India, New Delhi',
+        'Հարավային Կորեա, մայրաքաղաք Սեուլ': 'South Korea, Seoul',
+        'Թաիլանդ, մայրաքաղաք Բանգկոկ': 'Thailand, Bangkok',
+        'Սինգապուր, մայրաքաղաք Սինգապուր': 'Singapore, Singapore',
+        'Ինդոնեզիա, մայրաքաղաք Ջակարտա': 'Indonesia, Jakarta',
+        'Մալայզիա, մայրաքաղաք Կուալա Լումպուր': 'Malaysia, Kuala Lumpur',
+        'Վիետնամ, մայրաքաղաք Հանոյ': 'Vietnam, Hanoi',
+        'Ֆիլիպիններ, մայրաքաղաք Մանիլա': 'Philippines, Manila',
+        'Բանգլադեշ, մայրաքաղաք Դակա': 'Bangladesh, Dhaka',
+        'Պակիստան, մայրաքաղաք Իսլամաբադ': 'Pakistan, Islamabad',
+        'Աֆղանստան, մայրաքաղաք Կաբուլ': 'Afghanistan, Kabul',
+        'Իրան, մայրաքաղաք Թեհրան': 'Iran, Tehran',
+        'Իրաք, մայրաքաղաք Բաղդադ': 'Iraq, Baghdad',
+        'Սաուդյան Արաբիա, մայրաքաղաք Ռիյադ': 'Saudi Arabia, Riyadh',
+        'Եմեն, մայրաքաղաք Սանա': 'Yemen, Sanaa',
+        'Օման, մայրաքաղաք Մասկատ': 'Oman, Muscat',
+        'Արաբական Միացյալ Էմիրություններ, մայրաքաղաք Աբու Դաբի': 'United Arab Emirates, Abu Dhabi',
+        'Կատար, մայրաքաղաք Դոհա': 'Qatar, Doha',
+        'Բահրեյն, մայրաքաղաք Մանամա': 'Bahrain, Manama',
+        'Կուվեյթ, մայրաքաղաք Կուվեյթ': 'Kuwait, Kuwait City',
+        'Լիբանան, մայրաքաղաք Բեյրութ': 'Lebanon, Beirut',
+        'Հորդանան, մայրաքաղաք Ամման': 'Jordan, Amman',
+        'Սիրիա, մայրաքաղաք Դամասկոս': 'Syria, Damascus',
+        'Իսրայել, մայրաքաղաք Երուսաղեմ': 'Israel, Jerusalem',
+        'Պաղեստին, մայրաքաղաք Ռամալլա': 'Palestine, Ramallah',
+        'Վրաստան, մայրաքաղաք Թբիլիսի': 'Georgia, Tbilisi',
+        'Ադրբեջան, մայրաքաղաք Բաքու': 'Azerbaijan, Baku',
+        'Ղազախստան, մայրաքաղաք Ալմաթի': 'Kazakhstan, Almaty',
+        'Ուզբեկստան, մայրաքաղաք Տաշքենդ': 'Uzbekistan, Tashkent',
+        'Թուրքմենստան, մայրաքաղաք Աշխաբադ': 'Turkmenistan, Ashgabat',
+        'Տաջիկստան, մայրաքաղաք Դուշանբե': 'Tajikistan, Dushanbe',
+        'Ղրղզստան, մայրաքաղաք Բիշքեկ': 'Kyrgyzstan, Bishkek',
+        'Մոնղոլիա, մայրաքաղաք Ուլան Բատոր': 'Mongolia, Ulaanbaatar',
+        
+        // African countries
+        'Եգիպտոս, մայրաքաղաք Կահիրե': 'Egypt, Cairo',
+        'Հարավային Աֆրիկա, մայրաքաղաք Քեյփթաուն': 'South Africa, Cape Town',
+        'Նիգերիա, մայրաքաղաք Աբուջա': 'Nigeria, Abuja',
+        'Քենիա, մայրաքաղաք Նայրոբի': 'Kenya, Nairobi',
+        'Մարոկկո, մայրաքաղաք Ռաբաթ': 'Morocco, Rabat',
+        'Ալժիր, մայրաքաղաք Ալժիր': 'Algeria, Algiers',
+        'Լիբիա, մայրաքաղաք Տրիպոլի': 'Libya, Tripoli',
+        'Թունիս, մայրաքաղաք Թունիս': 'Tunisia, Tunis',
+        'Եթովպիա, մայրաքաղաք Ադիս Աբեբա': 'Ethiopia, Addis Ababa',
+        'Գանա, մայրաքաղաք Ակրա': 'Ghana, Accra',
+        'Սենեգալ, մայրաքաղաք Դակար': 'Senegal, Dakar',
+        'Կոտ դ\'Իվուար, մայրաքաղաք Յամուսուկրո': 'Ivory Coast, Yamoussoukro',
+        'Կամերուն, մայրաքաղաք Յաունդե': 'Cameroon, Yaounde',
+        'Կոնգո, մայրաքաղաք Կինշասա': 'Congo, Kinshasa',
+        'Ուգանդա, մայրաքաղաք Կամպալա': 'Uganda, Kampala',
+        'Տանզանիա, մայրաքաղաք Դոդոմա': 'Tanzania, Dodoma',
+        'Ռուանդա, մայրաքաղաք Կիգալի': 'Rwanda, Kigali',
+        'Բուրունդի, մայրաքաղաք Գիտեգա': 'Burundi, Gitega',
+        'Մադագասկար, մայրաքաղաք Անտանանարիվո': 'Madagascar, Antananarivo',
+        'Մավրիկիոս, մայրաքաղաք Պորտ Լուիս': 'Mauritius, Port Louis',
+        'Սեյշելներ, մայրաքաղաք Վիկտորիա': 'Seychelles, Victoria',
+        'Բոտսվանա, մայրաքաղաք Գաբորոնե': 'Botswana, Gaborone',
+        'Նամիբիա, մայրաքաղաք Վինդհուկ': 'Namibia, Windhoek',
+        'Զիմբաբվե, մայրաքաղաք Հարարե': 'Zimbabwe, Harare',
+        'Զամբիա, մայրաքաղաք Լուսակա': 'Zambia, Lusaka',
+        'Մալավի, մայրաքաղաք Լիլոնգվե': 'Malawi, Lilongwe',
+        'Մոզամբիկ, մայրաքաղաք Մապուտո': 'Mozambique, Maputo',
+        'Անգոլա, մայրաքաղաք Լուանդա': 'Angola, Luanda',
+        'Կոնգոյի Դեմոկրատական Հանրապետություն, մայրաքաղաք Կինշասա': 'Democratic Republic of Congo, Kinshasa',
+        'Գաբոն, մայրաքաղաք Լիբրևիլ': 'Gabon, Libreville',
+        'Էկվատորիալ Գվինեա, մայրաքաղաք Մալաբո': 'Equatorial Guinea, Malabo',
+        'Սան Տոմե և Պրինսիպե, մայրաքաղաք Սան Տոմե': 'Sao Tome and Principe, Sao Tome',
+        'Կենտրոնական Աֆրիկյան Հանրապետություն, մայրաքաղաք Բանգի': 'Central African Republic, Bangui',
+        'Չադ, մայրաքաղաք Նջամենա': 'Chad, N\'Djamena',
+        'Նիգեր, մայրաքաղաք Նիամեյ': 'Niger, Niamey',
+        'Մալի, մայրաքաղաք Բամակո': 'Mali, Bamako',
+        'Բուրկինա Ֆասո, մայրաքաղաք Ուագադուգու': 'Burkina Faso, Ouagadougou',
+        'Գվինեա, մայրաքաղաք Կոնակրի': 'Guinea, Conakry',
+        'Գվինեա-Բիսաու, մայրաքաղաք Բիսաու': 'Guinea-Bissau, Bissau',
+        'Գամբիա, մայրաքաղաք Բանջուլ': 'Gambia, Banjul',
+        'Մավրիտանիա, մայրաքաղաք Նուակշոտ': 'Mauritania, Nouakchott',
+        'Լիբերիա, մայրաքաղաք Մոնրովիա': 'Liberia, Monrovia',
+        'Սիերա Լեոնե, մայրաքաղաք Ֆրիթաուն': 'Sierra Leone, Freetown',
+        'Բենին, մայրաքաղաք Պորտո Նովո': 'Benin, Porto Novo',
+        'Տոգո, մայրաքաղաք Լոմե': 'Togo, Lome',
+        'Էրիթրեա, մայրաքաղաք Ասմարա': 'Eritrea, Asmara',
+        'Ջիբութի, մայրաքաղաք Ջիբութի': 'Djibouti, Djibouti',
+        'Սոմալի, մայրաքաղաք Մոգադիշու': 'Somalia, Mogadishu',
+        'Էսվատինի, մայրաքաղաք Մբաբանե': 'Eswatini, Mbabane',
+        'Լեսոթո, մայրաքաղաք Մասերու': 'Lesotho, Maseru',
+        
+        // American countries
+        'Ամերիկայի Միացյալ Նահանգներ, մայրաքաղաք Վաշինգտոն': 'United States, Washington',
+        'Կանադա, մայրաքաղաք Օտտավա': 'Canada, Ottawa',
+        'Մեքսիկա, մայրաքաղաք Մեխիկո': 'Mexico, Mexico City',
+        'Բրազիլիա, մայրաքաղաք Բրազիլիա': 'Brazil, Brasilia',
+        'Արգենտինա, մայրաքաղաք Բուենոս Այրես': 'Argentina, Buenos Aires',
+        'Չիլի, մայրաքաղաք Սանտյագո': 'Chile, Santiago',
+        'Պերու, մայրաքաղաք Լիմա': 'Peru, Lima',
+        'Կոլումբիա, մայրաքաղաք Բոգոտա': 'Colombia, Bogota',
+        'Վենեսուելա, մայրաքաղաք Կարակաս': 'Venezuela, Caracas',
+        'Էկվադոր, մայրաքաղաք Կիտո': 'Ecuador, Quito',
+        'Բոլիվիա, մայրաքաղաք Սուկրե': 'Bolivia, Sucre',
+        'Պարագվայ, մայրաքաղաք Ասունսիոն': 'Paraguay, Asuncion',
+        'Ուրուգվայ, մայրաքաղաք Մոնտեվիդեո': 'Uruguay, Montevideo',
+        'Գայանա, մայրաքաղաք Ջորջթաուն': 'Guyana, Georgetown',
+        'Սուրինամ, մայրաքաղաք Պարամարիբո': 'Suriname, Paramaribo',
+        'Ֆրանսիական Գայանա, մայրաքաղաք Կայեն': 'French Guiana, Cayenne',
+        'Գվատեմալա, մայրաքաղաք Գվատեմալա': 'Guatemala, Guatemala City',
+        'Բելիզ, մայրաքաղաք Բելմոպան': 'Belize, Belmopan',
+        'Հոնդուրաս, մայրաքաղաք Տեգուսիգալպա': 'Honduras, Tegucigalpa',
+        'Սալվադոր, մայրաքաղաք Սան Սալվադոր': 'El Salvador, San Salvador',
+        'Նիկարագուա, մայրաքաղաք Մանագուա': 'Nicaragua, Managua',
+        'Կոստա Ռիկա, մայրաքաղաք Սան Խոսե': 'Costa Rica, San Jose',
+        'Պանամա, մայրաքաղաք Պանամա': 'Panama, Panama City',
+        'Կուբա, մայրաքաղաք Հավանա': 'Cuba, Havana',
+        'Դոմինիկյան Հանրապետություն, մայրաքաղաք Սանտո Դոմինգո': 'Dominican Republic, Santo Domingo',
+        'Հաիթի, մայրաքաղաք Պորտ օ Պրենս': 'Haiti, Port-au-Prince',
+        'Ճամայկա, մայրաքաղաք Քինգստոն': 'Jamaica, Kingston',
+        'Բարբադոս, մայրաքաղաք Բրիջթաուն': 'Barbados, Bridgetown',
+        'Տրինիդադ և Տոբագո, մայրաքաղաք Պորտ օֆ Սփեյն': 'Trinidad and Tobago, Port of Spain',
+        'Բահամներ, մայրաքաղաք Նասաու': 'Bahamas, Nassau',
+        'Բերմուդներ, մայրաքաղաք Համիլտոն': 'Bermuda, Hamilton',
+        'Անտիգուա և Բարբուդա, մայրաքաղաք Սենտ Ջոնս': 'Antigua and Barbuda, Saint John\'s',
+        'Դոմինիկա, մայրաքաղաք Ռոզո': 'Dominica, Roseau',
+        'Սենտ Լյուսիա, մայրաքաղաք Կաստրիս': 'Saint Lucia, Castries',
+        'Սենտ Վինսենտ և Գրենադիններ, մայրաքաղաք Քինգստաուն': 'Saint Vincent and the Grenadines, Kingstown',
+        'Գրենադա, մայրաքաղաք Սենտ Ջորջես': 'Grenada, Saint George\'s',
+        'Սենտ Կիտս և Նևիս, մայրաքաղաք Բասետեր': 'Saint Kitts and Nevis, Basseterre',
+        
+        // Oceanian countries
+        'Ավստրալիա, մայրաքաղաք Կանբերա': 'Australia, Canberra',
+        'Նոր Զելանդիա, մայրաքաղաք Վելինգտոն': 'New Zealand, Wellington',
+        'Պապուա Նոր Գվինեա, մայրաքաղաք Պորտ Մորսբի': 'Papua New Guinea, Port Moresby',
+        'Ֆիջի, մայրաքաղաք Սուվա': 'Fiji, Suva',
+        'Սամոա, մայրաքաղաք Ապիա': 'Samoa, Apia',
+        'Տոնգա, մայրաքաղաք Նուկուալոֆա': 'Tonga, Nuku\'alofa',
+        'Վանուատու, մայրաքաղաք Պորտ Վիլա': 'Vanuatu, Port Vila',
+        'Սողոմոնյան Կղզիներ, մայրաքաղաք Հոնիարա': 'Solomon Islands, Honiara',
+        'Միկրոնեզիա, մայրաքաղաք Պալիկիր': 'Micronesia, Palikir',
+        'Մարշալյան Կղզիներ, մայրաքաղաք Մաջուրո': 'Marshall Islands, Majuro',
+        'Պալաու, մայրաքաղաք Նգերուլմուդ': 'Palau, Ngerulmud',
+        'Կիրիբատի, մայրաքաղաք Տարավա': 'Kiribati, Tarawa',
+        'Նաուրու, մայրաքաղաք Յարեն': 'Nauru, Yaren',
+        'Տուվալու, մայրաքաղաք Ֆունաֆուտի': 'Tuvalu, Funafuti'
     };
     
     let simplifiedText = armenianText;
     
     // Replace Armenian words with English equivalents
-    for (const [armenian, english] of Object.entries(countryMappings)) {
-        simplifiedText = simplifiedText.replace(new RegExp(armenian, 'g'), english);
+    // Sort by length (longest first) to avoid partial replacements
+    const sortedMappings = Object.entries(countryMappings).sort((a, b) => b[0].length - a[0].length);
+    
+    for (const [armenian, english] of sortedMappings) {
+        simplifiedText = simplifiedText.replace(new RegExp(armenian.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), english);
     }
     
     return simplifiedText;
@@ -1678,6 +1704,7 @@ function toggleSound() {
 
 // Language toggle removed - only Armenian language supported
 
+
 function updateInterfaceLanguage() {
     const t = translations;
     
@@ -1766,104 +1793,29 @@ function speakWithWebSpeech(text) {
     
     // Use Web Speech API
     if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
+        // Транслитерируем армянский текст для лучшего произношения
+        const transliteratedText = createSimplifiedText(text);
+        
+        const utterance = new SpeechSynthesisUtterance(transliteratedText);
         utterance.lang = 'en-US';
         utterance.volume = volume;
-        utterance.rate = 0.8; // Natural speaking rate
-        utterance.pitch = 0.9; // Slightly lower pitch for more natural sound
+        utterance.rate = 0.7; // Slower rate for better pronunciation
+        utterance.pitch = 1.0; // Normal pitch for clearer speech
         
-        // Add event listeners for better control
-        utterance.onstart = () => {
-            console.log('Web Speech started:', text);
-        };
-        
-        utterance.onerror = (event) => {
-            console.error('Web Speech error:', event.error);
-        };
-        
-        // Wait for voices to load
-        const speak = () => {
+        // Simple voice selection
             const voices = speechSynthesis.getVoices();
-            
-            // Try to find the most natural voice for the target language
-            let targetVoice = null;
-            
-            // Priority list of preferred voices (more natural sounding)
-            const preferredVoices = [
-                'Google UK English Female',
-                'Google UK English Male', 
-                'Google US English Female',
-                'Google US English Male',
-                'Microsoft Zira Desktop',
-                'Microsoft David Desktop',
-                'Samantha',
-                'Karen',
-                'Anna',
-                'Alex',
-                'Victoria',
-                'Daniel',
-                'Moira',
-                'Tessa',
-                'Veena',
-                'Rishi',
-                'Amélie',
-                'Thomas',
-                'Carmit',
-                'Lekha',
-                'Mariska',
-                'Monica',
-                'Nora',
-                'Paulina',
-                'Satu',
-                'Sin-ji',
-                'Ting-Ting',
-                'Yuri'
-            ];
-            
-            // First try to find a preferred voice
-            for (const preferredName of preferredVoices) {
-                targetVoice = voices.find(voice => 
-                    voice.name === preferredName && 
-                    voice.lang.startsWith('en')
-                );
-                if (targetVoice) break;
+        if (voices.length > 0) {
+            // Try to find any English voice
+            const englishVoice = voices.find(voice => voice.lang.startsWith('en'));
+            if (englishVoice) {
+                utterance.voice = englishVoice;
+            } else {
+                // Use first available voice
+                utterance.voice = voices[0];
             }
-            
-            // If no preferred voice found, try to find any female voice
-            if (!targetVoice) {
-                targetVoice = voices.find(voice => 
-                    voice.lang.startsWith('en') &&
-                    (voice.name.toLowerCase().includes('female') || 
-                     voice.name.toLowerCase().includes('woman') ||
-                     voice.name.toLowerCase().includes('girl'))
-                );
-            }
-            
-            // If still no voice, try any voice for the language
-            if (!targetVoice) {
-                targetVoice = voices.find(voice => voice.lang.startsWith('en'));
-            }
-            
-            // If still no voice, try any available voice
-            if (!targetVoice && voices.length > 0) {
-                targetVoice = voices[0];
-            }
-            
-            if (targetVoice) {
-                utterance.voice = targetVoice;
-                console.log('Using voice:', targetVoice.name, 'for language: en-US');
             }
             
             speechSynthesis.speak(utterance);
-        };
-        
-        // If voices are already loaded, speak immediately
-        if (speechSynthesis.getVoices().length > 0) {
-            speak();
-        } else {
-            // Wait for voices to load
-            speechSynthesis.onvoiceschanged = speak;
-        }
     }
 }
 

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Диагностика звука</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🔊 Диагностика звука</h1>
+    
+    <div class="test-section">
+        <h2>1. Проверка Web Speech API</h2>
+        <button onclick="testWebSpeech()">Тест Web Speech API</button>
+        <div id="webSpeechStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Проверка ArmTTS</h2>
+        <button onclick="testArmTTS()">Тест ArmTTS</button>
+        <div id="armTTSStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Проверка AudioManager</h2>
+        <button onclick="testAudioManager()">Тест AudioManager</button>
+        <div id="audioManagerStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Проверка голосов</h2>
+        <button onclick="listVoices()">Показать доступные голоса</button>
+        <div id="voicesList"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Тест воспроизведения</h2>
+        <button onclick="testPlayback()">Тест воспроизведения</button>
+        <div id="playbackStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>6. Логи консоли</h2>
+        <button onclick="clearLogs()">Очистить логи</button>
+        <div id="consoleLogs"></div>
+    </div>
+
+    <!-- Подключаем необходимые скрипты -->
+    <script src="armtts.js"></script>
+    <script src="audio-manager.js"></script>
+    
+    <script>
+        let armTTS = null;
+        let audioManager = null;
+        
+        // Перехватываем console.log для отображения в интерфейсе
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addToLogs(message, type = 'info') {
+            const logsDiv = document.getElementById('consoleLogs');
+            const logEntry = document.createElement('div');
+            logEntry.className = `status ${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logsDiv.appendChild(logEntry);
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToLogs(args.join(' '), 'info');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToLogs(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addToLogs(args.join(' '), 'warning');
+        };
+        
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        async function testWebSpeech() {
+            showStatus('webSpeechStatus', 'Тестирование Web Speech API...', 'info');
+            
+            if (!('speechSynthesis' in window)) {
+                showStatus('webSpeechStatus', '❌ Web Speech API не поддерживается', 'error');
+                return;
+            }
+            
+            try {
+                const utterance = new SpeechSynthesisUtterance('Тест Web Speech API');
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                utterance.onstart = () => {
+                    showStatus('webSpeechStatus', '✅ Web Speech API работает', 'success');
+                };
+                
+                utterance.onerror = (event) => {
+                    showStatus('webSpeechStatus', `❌ Ошибка Web Speech API: ${event.error}`, 'error');
+                };
+                
+                speechSynthesis.speak(utterance);
+            } catch (error) {
+                showStatus('webSpeechStatus', `❌ Ошибка: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testArmTTS() {
+            showStatus('armTTSStatus', 'Инициализация ArmTTS...', 'info');
+            
+            try {
+                armTTS = new ArmTTS();
+                await armTTS.initialize();
+                armTTS.setParameters({ volume: 1.0 });
+                
+                showStatus('armTTSStatus', '✅ ArmTTS инициализирован успешно', 'success');
+                
+                // Тест воспроизведения
+                try {
+                    await armTTS.speak('Հայաստան');
+                    showStatus('armTTSStatus', '✅ ArmTTS воспроизведение работает', 'success');
+                } catch (error) {
+                    showStatus('armTTSStatus', `❌ Ошибка воспроизведения ArmTTS: ${error.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus('armTTSStatus', `❌ Ошибка инициализации ArmTTS: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testAudioManager() {
+            showStatus('audioManagerStatus', 'Инициализация AudioManager...', 'info');
+            
+            try {
+                audioManager = new AudioManager();
+                await audioManager.initialize();
+                audioManager.setVolume(1.0);
+                
+                showStatus('audioManagerStatus', '✅ AudioManager инициализирован успешно', 'success');
+                
+                // Проверим доступные аудиофайлы
+                const availableAudio = audioManager.getAvailableAudio();
+                const audioCount = Object.keys(availableAudio).length;
+                showStatus('audioManagerStatus', `✅ AudioManager готов, доступно ${audioCount} аудиофайлов`, 'success');
+                
+            } catch (error) {
+                showStatus('audioManagerStatus', `❌ Ошибка инициализации AudioManager: ${error.message}`, 'error');
+            }
+        }
+        
+        function listVoices() {
+            if (!('speechSynthesis' in window)) {
+                showStatus('voicesList', '❌ Web Speech API не поддерживается', 'error');
+                return;
+            }
+            
+            const voices = speechSynthesis.getVoices();
+            if (voices.length === 0) {
+                showStatus('voicesList', '⚠️ Голоса не загружены. Попробуйте еще раз через несколько секунд.', 'warning');
+                return;
+            }
+            
+            let voicesHtml = `<div class="status info">Найдено ${voices.length} голосов:</div>`;
+            
+            // Группируем по языкам
+            const voicesByLang = {};
+            voices.forEach(voice => {
+                const lang = voice.lang.split('-')[0];
+                if (!voicesByLang[lang]) {
+                    voicesByLang[lang] = [];
+                }
+                voicesByLang[lang].push(voice);
+            });
+            
+            Object.keys(voicesByLang).sort().forEach(lang => {
+                voicesHtml += `<h4>${lang.toUpperCase()}:</h4>`;
+                voicesByLang[lang].forEach(voice => {
+                    voicesHtml += `<div>• ${voice.name} (${voice.lang})</div>`;
+                });
+            });
+            
+            document.getElementById('voicesList').innerHTML = voicesHtml;
+        }
+        
+        async function testPlayback() {
+            showStatus('playbackStatus', 'Тестирование воспроизведения...', 'info');
+            
+            // Тест 1: Web Speech API
+            try {
+                const utterance = new SpeechSynthesisUtterance('Հայաստան');
+                utterance.lang = 'en-US';
+                utterance.rate = 0.7;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                await new Promise((resolve, reject) => {
+                    utterance.onend = resolve;
+                    utterance.onerror = reject;
+                    speechSynthesis.speak(utterance);
+                });
+                
+                showStatus('playbackStatus', '✅ Web Speech API воспроизведение работает', 'success');
+            } catch (error) {
+                showStatus('playbackStatus', `❌ Ошибка Web Speech API: ${error.message}`, 'error');
+            }
+        }
+        
+        function clearLogs() {
+            document.getElementById('consoleLogs').innerHTML = '';
+        }
+        
+        // Автоматически загружаем голоса при загрузке страницы
+        window.addEventListener('load', () => {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.onvoiceschanged = () => {
+                    console.log('Голоса загружены');
+                };
+            }
+        });
+    </script>
+</body>
+</html>
+

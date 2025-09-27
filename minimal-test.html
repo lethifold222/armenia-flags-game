@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Минимальный тест звука</title>
+</head>
+<body>
+    <h1>Минимальный тест звука</h1>
+    <button onclick="testSound()">Тест звука</button>
+    <div id="result"></div>
+
+    <script>
+        // Функция транслитерации армянского текста с улучшенным произношением
+        function transliterateArmenian(text) {
+            const mappings = {
+                // Полные фразы с правильным произношением (без слова "столица")
+                'Հայաստան, մայրաքաղաք Երևան': 'Hayastan, Yerevan',
+                'Ռուսաստան, մայրաքաղաք Մոսկվա': 'Rusastan, Moskva',
+                'Գերմանիա, մայրաքաղաք Բեռլին': 'Germania, Berlin',
+                'Ֆրանսիա, մայրաքաղաք Փարիզ': 'Fransia, Pariz',
+                'Իտալիա, մայրաքաղաք Հռոմ': 'Italia, Hrom',
+                'Իսպանիա, մայրաքաղաք Մադրիդ': 'Ispania, Madrid',
+                'Մեծ Բրիտանիա, մայրաքաղաք Լոնդոն': 'Mets Britania, London',
+                'Նիդերլանդներ, մայրաքաղաք Ամստերդամ': 'Niderlandner, Amsterdam',
+                'Բելգիա, մայրաքաղաք Բրյուսել': 'Belgia, Bryusel',
+                'Շվեյցարիա, մայրաքաղաք Բեռն': 'Shveitsaria, Bern',
+                'Ավստրիա, մայրաքաղաք Վիեննա': 'Avstria, Vienna',
+                'Շվեդիա, մայրաքաղաք Ստոկհոլմ': 'Shvedia, Stockholm',
+                'Նորվեգիա, մայրաքաղաք Օսլո': 'Norvegia, Oslo',
+                'Դանիա, մայրաքաղաք Կոպենհագեն': 'Dania, Copenhagen',
+                'Ֆինլանդիա, մայրաքաղաք Հելսինկի': 'Finlandia, Helsinki',
+                'Լեհաստան, մայրաքաղաք Վարշավա': 'Lehastan, Warsaw',
+                'Չեխիա, մայրաքաղաք Պրահա': 'Chekhia, Prague',
+                'Հունգարիա, մայրաքաղաք Բուդապեշտ': 'Hungaria, Budapest',
+                'Ռումինիա, մայրաքաղաք Բուխարեստ': 'Ruminia, Bucharest',
+                'Բուլղարիա, մայրաքաղաք Սոֆիա': 'Bulgaria, Sofia',
+                'Հունաստան, մայրաքաղաք Աթենք': 'Hunastan, Athens',
+                'Թուրքիա, մայրաքաղաք Անկարա': 'Turkia, Ankara',
+                'Ուկրաինա, մայրաքաղաք Կիև': 'Ukraina, Kiev',
+                'Բելառուս, մայրաքաղաք Մինսկ': 'Belarus, Minsk',
+                'Լիտվա, մայրաքաղաք Վիլնյուս': 'Litva, Vilnius',
+                'Լատվիա, մայրաքաղաք Ռիգա': 'Latvia, Riga',
+                'Էստոնիա, մայրաքաղաք Տալլին': 'Estonia, Tallinn',
+                'Իռլանդիա, մայրաքաղաք Դուբլին': 'Irlandia, Dublin',
+                'Պորտուգալիա, մայրաքաղաք Լիսաբոն': 'Portugalia, Lisbon',
+                'Լյուքսեմբուրգ, մայրաքաղաք Լյուքսեմբուրգ': 'Lyuksemburg, Luxembourg',
+                'Մալթա, մայրաքաղաք Վալետա': 'Malta, Valletta',
+                'Կիպրոս, մայրաքաղաք Նիկոսիա': 'Kipros, Nicosia',
+                'Սլովակիա, մայրաքաղաք Բրատիսլավա': 'Slovakia, Bratislava',
+                'Սլովենիա, մայրաքաղաք Լյուբլյանա': 'Slovenia, Ljubljana',
+                'Խորվաթիա, մայրաքաղաք Զագրեբ': 'Khrovatia, Zagreb',
+                'Սերբիա, մայրաքաղաք Բելգրադ': 'Serbia, Belgrade',
+                'Բոսնիա և Հերցեգովինա, մայրաքաղաք Սարաևո': 'Bosnia yev Hertsegovina, Sarajevo',
+                'Չեռնոգորիա, մայրաքաղաք Պոդգորիցա': 'Chernogoria, Podgoritsa',
+                'Ալբանիա, մայրաքաղաք Տիրանա': 'Albania, Tirana',
+                'Հյուսիսային Մակեդոնիա, մայրաքաղաք Սկոպիե': 'Hyusisayin Makedonia, Skopje',
+                
+                // Отдельные слова
+                'Հայաստան': 'Hayastan',
+                'Ռուսաստան': 'Rusastan',
+                'Գերմանիա': 'Germania',
+                'Ֆրանսիա': 'Fransia',
+                'Իտալիա': 'Italia',
+                'Իսպանիա': 'Ispania',
+                'Մեծ Բրիտանիա': 'Mets Britania',
+                'Նիդերլանդներ': 'Niderlandner',
+                'Բելգիա': 'Belgia',
+                'Շվեյցարիա': 'Shveitsaria',
+                'Ավստրիա': 'Avstria',
+                'Շվեդիա': 'Shvedia',
+                'Նորվեգիա': 'Norvegia',
+                'Դանիա': 'Dania',
+                'Ֆինլանդիա': 'Finlandia',
+                'Լեհաստան': 'Lehastan',
+                'Չեխիա': 'Chekhia',
+                'Հունգարիա': 'Hungaria',
+                'Ռումինիա': 'Ruminia',
+                'Բուլղարիա': 'Bulgaria',
+                'Հունաստան': 'Hunastan',
+                'Թուրքիա': 'Turkia',
+                'Ուկրաինա': 'Ukraina',
+                'Բելառուս': 'Belarus',
+                'Լիտվա': 'Litva',
+                'Լատվիա': 'Latvia',
+                'Էստոնիա': 'Estonia',
+                'Իռլանդիա': 'Irlandia',
+                'Պորտուգալիա': 'Portugalia',
+                'Լյուքսեմբուրգ': 'Lyuksemburg',
+                'Մալթա': 'Malta',
+                'Կիպրոս': 'Kipros',
+                'Սլովակիա': 'Slovakia',
+                'Սլովենիա': 'Slovenia',
+                'Խորվաթիա': 'Khrovatia',
+                'Սերբիա': 'Serbia',
+                'Բոսնիա և Հերցեգովինա': 'Bosnia yev Hertsegovina',
+                'Չեռնոգորիա': 'Chernogoria',
+                'Ալբանիա': 'Albania',
+                'Հյուսիսային Մակեդոնիա': 'Hyusisayin Makedonia',
+                
+                // Столицы
+                'Երևան': 'Yerevan',
+                'Մոսկվա': 'Moskva',
+                'Բեռլին': 'Berlin',
+                'Փարիզ': 'Pariz',
+                'Հռոմ': 'Hrom',
+                'Մադրիդ': 'Madrid',
+                'Լոնդոն': 'London',
+                'Ամստերդամ': 'Amsterdam',
+                'Բրյուսել': 'Bryusel',
+                'Բեռն': 'Bern',
+                'Վիեննա': 'Vienna',
+                'Ստոկհոլմ': 'Stockholm',
+                'Օսլո': 'Oslo',
+                'Կոպենհագեն': 'Copenhagen',
+                'Հելսինկի': 'Helsinki',
+                'Վարշավա': 'Warsaw',
+                'Պրահա': 'Prague',
+                'Բուդապեշտ': 'Budapest',
+                'Բուխարեստ': 'Bucharest',
+                'Սոֆիա': 'Sofia',
+                'Աթենք': 'Athens',
+                'Անկարա': 'Ankara',
+                'Կիև': 'Kiev',
+                'Մինսկ': 'Minsk',
+                'Վիլնյուս': 'Vilnius',
+                'Ռիգա': 'Riga',
+                'Տալլին': 'Tallinn',
+                'Դուբլին': 'Dublin',
+                'Լիսաբոն': 'Lisbon',
+                'Վալետա': 'Valletta',
+                'Նիկոսիա': 'Nicosia',
+                'Բրատիսլավա': 'Bratislava',
+                'Լյուբլյանա': 'Ljubljana',
+                'Զագրեբ': 'Zagreb',
+                'Բելգրադ': 'Belgrade',
+                'Սարաևո': 'Sarajevo',
+                'Պոդգորիցա': 'Podgoritsa',
+                'Տիրանա': 'Tirana',
+                'Սկոպիե': 'Skopje',
+                
+                // Общие слова
+                'մայրաքաղաք': 'mayrakaghak',
+                'երկիր': 'erkir',
+                'դրոշ': 'drosh',
+                
+                // Буквы
+                'ա': 'ah', 'բ': 'b', 'գ': 'g', 'դ': 'd', 'ե': 'eh', 'զ': 'z', 'է': 'eh', 'ը': 'uh', 'թ': 't', 'ժ': 'zh',
+                'ի': 'ee', 'լ': 'l', 'խ': 'kh', 'ծ': 'ts', 'կ': 'k', 'հ': 'h', 'ձ': 'dz', 'ղ': 'gh', 'ճ': 'ch', 'մ': 'm',
+                'յ': 'y', 'ն': 'n', 'շ': 'sh', 'ո': 'oh', 'չ': 'ch', 'պ': 'p', 'ջ': 'j', 'ռ': 'rr', 'ս': 's', 'վ': 'v',
+                'տ': 't', 'ր': 'r', 'ց': 'ts', 'ու': 'oo', 'փ': 'p', 'ք': 'k', 'և': 'yev', 'օ': 'oh', 'ֆ': 'f',
+                
+                // Заглавные буквы
+                'Ա': 'Ah', 'Բ': 'B', 'Գ': 'G', 'Դ': 'D', 'Ե': 'Eh', 'Զ': 'Z', 'Է': 'Eh', 'Ը': 'Uh', 'Թ': 'T', 'Ժ': 'Zh',
+                'Ի': 'Ee', 'Լ': 'L', 'Խ': 'Kh', 'Ծ': 'Ts', 'Կ': 'K', 'Հ': 'H', 'Ձ': 'Dz', 'Ղ': 'Gh', 'Ճ': 'Ch', 'Մ': 'M',
+                'Յ': 'Y', 'Ն': 'N', 'Շ': 'Sh', 'Ո': 'Oh', 'Չ': 'Ch', 'Պ': 'P', 'Ջ': 'J', 'Ռ': 'Rr', 'Ս': 'S', 'Վ': 'V',
+                'Տ': 'T', 'Ր': 'R', 'Ց': 'Ts', 'ՈՒ': 'Oo', 'Փ': 'P', 'Ք': 'K', 'Օ': 'Oh', 'Ֆ': 'F'
+            };
+            
+            // Сначала заменяем полные слова
+            let result = text;
+            for (const [armenian, transliteration] of Object.entries(mappings)) {
+                if (armenian.length > 1) {
+                    result = result.replace(new RegExp(armenian, 'g'), transliteration);
+                }
+            }
+            
+            // Затем заменяем отдельные буквы
+            for (const [armenian, transliteration] of Object.entries(mappings)) {
+                if (armenian.length === 1) {
+                    result = result.replace(new RegExp(armenian, 'g'), transliteration);
+                }
+            }
+            
+            return result;
+        }
+        
+        function testSound() {
+            const result = document.getElementById('result');
+            
+            if (!('speechSynthesis' in window)) {
+                result.innerHTML = '❌ Web Speech API не поддерживается';
+                return;
+            }
+            
+            result.innerHTML = 'Тестирование...';
+            
+            // Транслитерируем армянский текст
+            const armenianText = 'Հայաստան, մայրաքաղաք Երևան';
+            const transliteratedText = transliterateArmenian(armenianText);
+            
+            console.log('Оригинальный текст:', armenianText);
+            console.log('Транслитерированный текст:', transliteratedText);
+            
+            const utterance = new SpeechSynthesisUtterance(transliteratedText);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.7;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            
+            utterance.onstart = () => {
+                result.innerHTML = `✅ Звук воспроизводится!<br>Оригинал: ${armenianText}<br>Транслитерация: ${transliteratedText}`;
+            };
+            
+            utterance.onerror = (event) => {
+                result.innerHTML = '❌ Ошибка: ' + event.error;
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>

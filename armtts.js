@@ -14,10 +14,10 @@ class ArmTTS {
         this.voices = [];
         this.preferredVoice = null;
         this.volume = 1.0;
-        this.rate = 0.8;
-        this.pitch = 0.9;
+        this.rate = 0.75; // Slower rate for better pronunciation
+        this.pitch = 1.0; // Normal pitch for clearer speech
         
-        // Armenian phonetic mappings for better pronunciation
+        // Enhanced Armenian phonetic mappings for better pronunciation
         this.phoneticMappings = {
             // Armenian letters to more accurate phonetic equivalents
             'ա': 'ah', 'բ': 'b', 'գ': 'g', 'դ': 'd', 'ե': 'eh', 'զ': 'z', 'է': 'eh', 'ը': 'uh', 'թ': 't', 'ժ': 'zh',
@@ -31,19 +31,63 @@ class ArmTTS {
             'Յ': 'Y', 'Ն': 'N', 'Շ': 'Sh', 'Ո': 'Oh', 'Չ': 'Ch', 'Պ': 'P', 'Ջ': 'J', 'Ռ': 'Rr', 'Ս': 'S', 'Վ': 'V',
             'Տ': 'T', 'Ր': 'R', 'Ց': 'Ts', 'ՈՒ': 'Oo', 'Փ': 'P', 'Ք': 'K', 'Օ': 'Oh', 'Ֆ': 'F',
             
-            // Common Armenian words and phrases
-            'մայրաքաղաք': 'capital',
-            'երկիր': 'country',
-            'դրոշ': 'flag',
-            'քաղաք': 'city',
-            'մայրաքաղաք': 'capital',
-            'հայաստան': 'armenia',
-            'ռուսաստան': 'russia',
-            'գերմանիա': 'germany',
-            'ֆրանսիա': 'france',
-            'իտալիա': 'italy',
-            'իսպանիա': 'spain',
-            'մեծ բրիտանիա': 'united kingdom',
+            // Enhanced phonetic rules for better pronunciation
+            'եւ': 'yev', 'ոււ': 'oov', 'իւ': 'eev', 'եա': 'eah', 'եո': 'eoh', 'եի': 'eeh',
+            'ուա': 'ooah', 'ուե': 'ooeh', 'ուի': 'ooee', 'ուո': 'oooh',
+            'իա': 'eeah', 'իե': 'eeeh', 'իո': 'eeoh', 'իու': 'eeoo',
+            'ոա': 'ohah', 'ոե': 'oheh', 'ոի': 'ohee', 'ոու': 'ohoo',
+            
+            // Common Armenian words and phrases with better phonetic representation
+            'մայրաքաղաք': 'mayr-ah-kah-ghahk',
+            'երկիր': 'yer-kir',
+            'դրոշ': 'drosh',
+            'քաղաք': 'kah-ghahk',
+            'հայաստան': 'hay-ah-stahn',
+            'ռուսաստան': 'roo-sah-stahn',
+            'գերմանիա': 'ger-mah-nee-ah',
+            'ֆրանսիա': 'frah-nsee-ah',
+            'իտալիա': 'ee-tah-lee-ah',
+            'իսպանիա': 'ees-pah-nee-ah',
+            'մեծ բրիտանիա': 'mets bree-tah-nee-ah',
+            'նիդերլանդներ': 'nee-der-lahnd-ner',
+            'բելգիա': 'bel-gee-ah',
+            'շվեյցարիա': 'shvey-tsah-ree-ah',
+            'ավստրիա': 'ahv-stree-ah',
+            'շվեդիա': 'shve-dee-ah',
+            'նորվեգիա': 'nor-ve-gee-ah',
+            'դանիա': 'dah-nee-ah',
+            'ֆինլանդիա': 'fin-lahnd-ee-ah',
+            'լեհաստան': 'le-hah-stahn',
+            'չեխիա': 'che-khee-ah',
+            'հունգարիա': 'hoon-gah-ree-ah',
+            'ռումինիա': 'roo-mee-nee-ah',
+            'բուլղարիա': 'bool-ghah-ree-ah',
+            'հունաստան': 'hoo-nah-stahn',
+            'թուրքիա': 'toor-kee-ah',
+            'ուկրաինա': 'oo-krah-ee-nah',
+            'բելառուս': 'be-lah-roos',
+            'լիտվա': 'leet-vah',
+            'լատվիա': 'laht-vee-ah',
+            'էստոնիա': 'eh-stoh-nee-ah',
+            'իռլանդիա': 'eer-lahnd-ee-ah',
+            'պորտուգալիա': 'por-too-gah-lee-ah',
+            'լյուքսեմբուրգ': 'lyook-sem-boor-g',
+            'մալթա': 'mahl-tah',
+            'կիպրոս': 'kee-pros',
+            'սլովակիա': 'slo-vah-kee-ah',
+            'սլովենիա': 'slo-ve-nee-ah',
+            'խորվաթիա': 'khor-vah-tee-ah',
+            'սերբիա': 'ser-bee-ah',
+            'բոսնիա և հերցեգովինա': 'bos-nee-ah yev her-tse-go-vee-nah',
+            'չեռնոգորիա': 'cher-no-go-ree-ah',
+            'ալբանիա': 'ahl-bah-nee-ah',
+            'հյուսիսային մակեդոնիա': 'hyoo-see-sah-yin mah-ke-do-nee-ah',
+            
+            // System messages
+            'Ձայնը միացված է': 'Dzayn-uh mee-ats-vats eh',
+            'Ձայնը անջատված է': 'Dzayn-uh ahn-jat-vats eh',
+            'Ճիշտ է': 'Chisht eh',
+            'Սխալ է': 'Skhahl eh'
             'նիդերլանդներ': 'netherlands',
             'բելգիա': 'belgium',
             'շվեյցարիա': 'switzerland',
@@ -262,6 +306,9 @@ class ArmTTS {
             phoneticText = phoneticText.replace(regex, phonetic);
         }
         
+        // Apply additional phonetic rules for better pronunciation
+        phoneticText = this.applyAdvancedPhoneticRules(phoneticText);
+        
         return phoneticText;
     }
     
@@ -372,6 +419,43 @@ class ArmTTS {
         }
         
         return phoneticText;
+    }
+    
+    /**
+     * Apply advanced phonetic rules for better pronunciation
+     * @param {string} text - Text to apply rules to
+     * @returns {string} - Text with applied rules
+     */
+    applyAdvancedPhoneticRules(text) {
+        let result = text;
+        
+        // Improve consonant clusters
+        result = result.replace(/kh/g, 'k'); // Simplify kh to k for better pronunciation
+        result = result.replace(/gh/g, 'g'); // Simplify gh to g
+        result = result.replace(/ts/g, 's'); // Simplify ts to s
+        result = result.replace(/dz/g, 'z'); // Simplify dz to z
+        result = result.replace(/ch/g, 'ch'); // Keep ch as is
+        result = result.replace(/sh/g, 'sh'); // Keep sh as is
+        result = result.replace(/zh/g, 'zh'); // Keep zh as is
+        result = result.replace(/rr/g, 'r'); // Simplify rr to r
+        
+        // Improve vowel combinations
+        result = result.replace(/ah-ah/g, 'ah'); // Remove duplicate ah
+        result = result.replace(/ee-ee/g, 'ee'); // Remove duplicate ee
+        result = result.replace(/oo-oo/g, 'oo'); // Remove duplicate oo
+        result = result.replace(/oh-oh/g, 'oh'); // Remove duplicate oh
+        
+        // Improve word boundaries
+        result = result.replace(/-/g, ' '); // Replace hyphens with spaces
+        result = result.replace(/\s+/g, ' '); // Normalize spaces
+        result = result.trim(); // Remove leading/trailing spaces
+        
+        // Capitalize first letter of each word for better pronunciation
+        result = result.split(' ').map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        ).join(' ');
+        
+        return result;
     }
     
     /**

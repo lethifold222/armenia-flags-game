@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простой тест звука</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🔊 Простой тест звука</h1>
+    
+    <div class="test-box">
+        <h2>Тест 1: Базовый Web Speech API</h2>
+        <button onclick="testBasic()">Тест "Привет"</button>
+        <div id="test1"></div>
+    </div>
+    
+    <div class="test-box">
+        <h2>Тест 2: Армянский текст</h2>
+        <button onclick="testArmenian()">Тест "Հայաստան"</button>
+        <div id="test2"></div>
+    </div>
+    
+    <div class="test-box">
+        <h2>Тест 3: С разными голосами</h2>
+        <button onclick="testVoices()">Тест голосов</button>
+        <div id="test3"></div>
+    </div>
+    
+    <div class="test-box">
+        <h2>Информация о браузере</h2>
+        <div id="browserInfo"></div>
+    </div>
+
+    <script>
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        function testBasic() {
+            showStatus('test1', 'Тестирование...', 'info');
+            
+            if (!('speechSynthesis' in window)) {
+                showStatus('test1', '❌ Web Speech API не поддерживается', 'error');
+                return;
+            }
+            
+            try {
+                const utterance = new SpeechSynthesisUtterance('Привет, это тест звука');
+                utterance.lang = 'ru-RU';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                utterance.onstart = () => {
+                    showStatus('test1', '✅ Звук воспроизводится!', 'success');
+                };
+                
+                utterance.onend = () => {
+                    showStatus('test1', '✅ Тест завершен успешно', 'success');
+                };
+                
+                utterance.onerror = (event) => {
+                    showStatus('test1', `❌ Ошибка: ${event.error}`, 'error');
+                };
+                
+                speechSynthesis.speak(utterance);
+            } catch (error) {
+                showStatus('test1', `❌ Ошибка: ${error.message}`, 'error');
+            }
+        }
+        
+        function testArmenian() {
+            showStatus('test2', 'Тестирование армянского текста...', 'info');
+            
+            if (!('speechSynthesis' in window)) {
+                showStatus('test2', '❌ Web Speech API не поддерживается', 'error');
+                return;
+            }
+            
+            try {
+                const utterance = new SpeechSynthesisUtterance('Հայաստան');
+                utterance.lang = 'en-US'; // Используем английский для транслитерации
+                utterance.rate = 0.6; // Медленнее для лучшего произношения
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                utterance.onstart = () => {
+                    showStatus('test2', '✅ Армянский текст воспроизводится!', 'success');
+                };
+                
+                utterance.onend = () => {
+                    showStatus('test2', '✅ Армянский тест завершен', 'success');
+                };
+                
+                utterance.onerror = (event) => {
+                    showStatus('test2', `❌ Ошибка: ${event.error}`, 'error');
+                };
+                
+                speechSynthesis.speak(utterance);
+            } catch (error) {
+                showStatus('test2', `❌ Ошибка: ${error.message}`, 'error');
+            }
+        }
+        
+        function testVoices() {
+            showStatus('test3', 'Загрузка голосов...', 'info');
+            
+            if (!('speechSynthesis' in window)) {
+                showStatus('test3', '❌ Web Speech API не поддерживается', 'error');
+                return;
+            }
+            
+            const voices = speechSynthesis.getVoices();
+            
+            if (voices.length === 0) {
+                showStatus('test3', '⚠️ Голоса не загружены. Попробуйте через несколько секунд.', 'error');
+                return;
+            }
+            
+            let voicesHtml = `<div class="status info">Найдено ${voices.length} голосов:</div>`;
+            
+            // Показываем первые 5 голосов
+            voices.slice(0, 5).forEach((voice, index) => {
+                voicesHtml += `<div>${index + 1}. ${voice.name} (${voice.lang})</div>`;
+            });
+            
+            if (voices.length > 5) {
+                voicesHtml += `<div>... и еще ${voices.length - 5} голосов</div>`;
+            }
+            
+            document.getElementById('test3').innerHTML = voicesHtml;
+            
+            // Тестируем первый доступный голос
+            if (voices.length > 0) {
+                const testVoice = voices[0];
+                const utterance = new SpeechSynthesisUtterance('Тест голоса');
+                utterance.voice = testVoice;
+                utterance.rate = 0.8;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                utterance.onstart = () => {
+                    showStatus('test3', `✅ Тестируем голос: ${testVoice.name}`, 'success');
+                };
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        function showBrowserInfo() {
+            const info = `
+                <div class="status info">
+                    <strong>Информация о браузере:</strong><br>
+                    User Agent: ${navigator.userAgent}<br>
+                    Web Speech API: ${'speechSynthesis' in window ? '✅ Поддерживается' : '❌ Не поддерживается'}<br>
+                    Голосов загружено: ${speechSynthesis ? speechSynthesis.getVoices().length : 0}<br>
+                    Платформа: ${navigator.platform}<br>
+                    Язык браузера: ${navigator.language}
+                </div>
+            `;
+            document.getElementById('browserInfo').innerHTML = info;
+        }
+        
+        // Загружаем информацию при загрузке страницы
+        window.addEventListener('load', () => {
+            showBrowserInfo();
+            
+            // Ждем загрузки голосов
+            if ('speechSynthesis' in window) {
+                speechSynthesis.onvoiceschanged = () => {
+                    showBrowserInfo();
+                };
+            }
+        });
+    </script>
+</body>
+</html>
+
